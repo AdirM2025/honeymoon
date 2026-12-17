@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אשתי היקרה</title>
+<meta name="claude:search" content="A Hebrew birthday gift page that opens with a tap and plays a song. It scrolls through a timeline of photos with short captions and special sections for a proposal, a henna party, a wedding and a honeymoon. It ends with a sealed envelope that opens into a long letter, large glossy red hearts drifting across the screen, and a closing wish.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bellefair&family=Frank+Ruhl+Libre:wght@400;500;700&family=Gveret+Levin&family=Heebo:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+/* layout idea: dark crimson-plum opening and ending around a pearl timeline with a gold spine; four full-width chapters (proposal, henna, wedding, honeymoon) each change the world; the finale is a sealed royal envelope inside a field of glossy red hearts */
+:root{
+  --night:#150f1f; --plum:#2a1a3c; --wine:#6b2145; --rose:#d4587a; --blush:#f8e1e2; --red:#d4112f; --crim:#7a0a1f;
+  --pearl:#fff8f2; --gold:#cf9f52; --goldl:#f0d49a; --ink:#2a1d33; --mute:#7b6a85;
+  --display:'Bellefair','Frank Ruhl Libre','David Libre',Georgia,serif;
+  --serif:'Frank Ruhl Libre','David Libre',Georgia,serif;
+  --hand:'Gveret Levin','Heebo',cursive;
+  --body:'Heebo','Assistant','Arial Hebrew',Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--pearl);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.65;overflow-x:hidden;-webkit-text-size-adjust:100%}
+body.locked{overflow:hidden;height:100%}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3,p,figure{margin:0}
+.ic{width:1em;height:1em;fill:currentColor;display:block}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+canvas.cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* progress + fx */
+#prog{position:fixed;z-index:70;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,var(--goldl),var(--rose),var(--red));transform-origin:right;transform:scaleX(0);pointer-events:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:95;pointer-events:none}
+
+/* ---------- gate ---------- */
+#gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;text-align:center;padding:24px;
+  background:radial-gradient(ellipse at 50% 28%,#6b1d45 0,#33193f 42%,#150f1f 100%);color:#fff;overflow:hidden;transition:opacity 1.2s ease,visibility 1.2s}
+#gate.gone{opacity:0;visibility:hidden}
+.gate-in{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px}
+.gate-gift{color:var(--goldl);animation:bob 3s ease-in-out infinite}
+.gate-gift .ic{width:88px;height:88px;filter:drop-shadow(0 8px 26px rgba(240,212,154,.5))}
+#gate h1{font-family:var(--display);font-weight:400;font-size:clamp(46px,13vw,96px);line-height:1.05;background:linear-gradient(180deg,#fff 20%,var(--goldl));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+#gate p{font-size:19px;color:#f0dcf3;font-weight:300}
+#open{margin-top:12px;font:600 19px var(--body);color:#3b0f1e;background:linear-gradient(135deg,#f9e2a4,#e3b45f);border:0;border-radius:999px;padding:15px 44px;cursor:pointer;box-shadow:0 0 0 0 rgba(240,212,154,.7);animation:ping 2.4s infinite;min-height:52px}
+#open:active{transform:scale(.97)}
+.gate-hint{font-size:14px!important;opacity:.65}
+@keyframes bob{50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes ping{70%{box-shadow:0 0 0 22px rgba(240,212,154,0)}100%{box-shadow:0 0 0 0 rgba(240,212,154,0)}}
+
+/* ---------- sound button ---------- */
+#snd{position:fixed;z-index:60;top:max(14px,env(safe-area-inset-top));left:14px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(42,26,60,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;display:none;place-items:center;cursor:pointer}
+#snd.show{display:grid}
+#snd .bars{display:flex;gap:3px;align-items:flex-end;height:18px}
+#snd .bars i{width:3px;background:var(--goldl);border-radius:2px;animation:eq 1s ease-in-out infinite}
+#snd .bars i:nth-child(1){height:8px}#snd .bars i:nth-child(2){height:16px;animation-delay:.2s}#snd .bars i:nth-child(3){height:11px;animation-delay:.4s}
+#snd.muted .bars i{animation:none;height:4px;opacity:.5}
+@keyframes eq{50%{transform:scaleY(.35)}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;background:radial-gradient(ellipse at 50% 0,#5a1f4d 0,#2a1a3c 48%,#150f1f 100%);color:#fff;text-align:center;padding:72px 18px 90px;overflow:hidden}
+.hero>*:not(canvas){position:relative;z-index:2}
+.hero .eyebrow{font-family:var(--hand);font-size:25px;color:var(--goldl)}
+.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(64px,17vw,190px);line-height:1;margin:6px 0 4px;background:linear-gradient(100deg,#fff 20%,#f6dba0 38%,#fff 52%,#f3d8a2 70%,#fff 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance;animation:shine 7s ease-in-out infinite}
+@keyframes shine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
+.hero .bd{font-size:clamp(20px,4.6vw,30px);font-weight:300;color:#f3e3f8}
+.hero .bd b{font-family:var(--display);font-weight:400;color:var(--goldl);font-size:1.45em;padding:0 .15em;font-variant-numeric:tabular-nums}
+.arch{position:relative;width:min(78vw,360px);margin:42px auto 0;border-radius:999px 999px 18px 18px;padding:9px;background:linear-gradient(160deg,#f6dc9a,#a8742b 60%,#f0d49a);box-shadow:0 30px 70px -20px rgba(0,0,0,.7),0 0 80px -10px rgba(212,17,47,.35)}
+.arch .ph{display:block;border-radius:990px 990px 12px 12px;overflow:hidden;background:#000}
+.arch img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.counter{margin:38px auto 0;display:inline-flex;gap:14px;align-items:baseline;justify-content:center;flex-wrap:wrap;padding:12px 26px;border:1px solid rgba(240,212,154,.45);border-radius:999px;background:rgba(255,255,255,.05)}
+.counter span{font-size:18px;font-weight:300}
+.cue{display:block;margin:34px auto 0;width:28px;height:44px;border:2px solid rgba(255,255,255,.5);border-radius:16px;position:relative}
+.cue::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--goldl);animation:cue 1.8s infinite}
+@keyframes cue{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(16px)}}
+
+/* divider */
+.divider{display:flex;align-items:center;justify-content:center;gap:16px;padding:6px 24px;background:var(--pearl)}
+.divider i{flex:0 1 160px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.divider .ic{width:20px;height:20px}
+.ic.red{fill:var(--red)}
+
+/* ---------- chapters (timeline) ---------- */
+.ch{position:relative;padding:84px 0 70px}
+.tl-ch{background:linear-gradient(180deg,var(--pearl),#fdeeee 60%,var(--pearl))}
+.chead{text-align:center;padding:0 18px 44px;position:relative}
+.ghost{display:block;font-family:var(--display);font-size:clamp(110px,30vw,300px);line-height:.8;color:transparent;-webkit-text-stroke:1.5px rgba(207,159,82,.55);letter-spacing:.02em;user-select:none}
+.chead h2{font-family:var(--display);font-weight:400;font-size:clamp(38px,8.5vw,66px);line-height:1.1;margin-top:-.52em;position:relative;color:var(--plum);text-wrap:balance}
+.chead p{font-family:var(--hand);font-size:clamp(20px,4.4vw,26px);color:var(--rose);margin-top:10px}
+.tl{position:relative;max-width:1040px;margin:0 auto;padding:0 18px}
+.tl::before{content:"";position:absolute;top:-8px;bottom:-8px;inset-inline-start:calc(50% - 1px);width:2px;background:repeating-linear-gradient(180deg,var(--gold) 0 8px,transparent 8px 16px);opacity:.7}
+.seg{display:grid;grid-template-columns:1fr 1fr;column-gap:92px;align-items:start;margin-bottom:40px}
+.colr,.coll{display:flex;flex-direction:column;gap:40px}
+.coll{margin-top:84px}
+.m{position:relative}
+.m::after{content:"";position:absolute;top:34px;width:16px;height:16px;border-radius:50%;background:var(--pearl);border:3px solid var(--gold);box-shadow:0 0 0 5px rgba(207,159,82,.18)}
+.m.r::after{inset-inline-end:-54px}
+.m.l::after{inset-inline-start:-54px}
+.m.wide{width:min(100%,560px);margin:0 auto 40px}
+.m.wide::after{display:none}
+.m.in .card{animation:rise-in .8s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise-in{from{opacity:0;transform:translateY(28px) rotate(var(--r))}to{opacity:1;transform:rotate(var(--r))}}
+
+.card{position:relative;background:#fff;padding:12px 12px 20px;border-radius:6px;box-shadow:0 1px 2px rgba(42,26,60,.08),0 14px 34px -10px rgba(42,26,60,.28);transform:rotate(var(--r,0deg));transition:transform .35s ease,box-shadow .35s}
+.card:hover{transform:rotate(0) translateY(-4px);box-shadow:0 22px 44px -12px rgba(42,26,60,.38)}
+.tape{position:absolute;top:-13px;left:50%;width:92px;height:26px;margin-left:-46px;background:rgba(240,212,154,.62);transform:rotate(-3deg);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.phs{display:grid;gap:8px}
+.card.g2 .phs{grid-template-columns:1fr 1fr}
+.ph{display:block;overflow:hidden;border-radius:3px;background:#eee;cursor:zoom-in}
+.ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.card.g2 .ph img{aspect-ratio:3/4}
+.ph:hover img{transform:scale(1.04)}
+figcaption{padding:14px 6px 0;text-align:right}
+figcaption time{display:inline-block;font-family:var(--display);font-size:17px;letter-spacing:.06em;color:#fff;background:var(--plum);padding:2px 14px 4px;border-radius:999px}
+.kick{display:block;font-family:var(--hand);font-size:23px;color:var(--rose);line-height:1.2;margin-top:9px}
+figcaption time+p,.kick+p{margin-top:8px}
+figcaption p{font-size:18px;line-height:1.6;color:var(--ink);text-wrap:pretty}
+figcaption .p2{margin-top:6px;font-family:var(--hand);font-size:22px;color:var(--wine)}
+
+/* birthday */
+.bday{position:relative;padding:62px 14px 20px;border-radius:26px;background:
+  radial-gradient(circle at 12% 18%,#ff9db4 0 5px,transparent 6px),radial-gradient(circle at 84% 12%,#ffd66e 0 6px,transparent 7px),radial-gradient(circle at 70% 88%,#7fd6c9 0 5px,transparent 6px),radial-gradient(circle at 20% 80%,#b69cff 0 6px,transparent 7px),radial-gradient(circle at 92% 55%,#ff9db4 0 4px,transparent 5px),radial-gradient(circle at 6% 50%,#ffd66e 0 4px,transparent 5px),
+  linear-gradient(160deg,#fff1f4,#ffe9d2)}
+.bday .age{position:absolute;z-index:3;top:-30px;inset-inline-start:50%;transform:translateX(50%);width:104px;height:104px;border-radius:50%;display:grid;place-items:center;align-content:center;background:radial-gradient(circle at 30% 25%,#fff0c2,#e3b45f 60%,#b98334);color:#4a2a12;box-shadow:0 10px 26px -6px rgba(185,131,52,.7),0 0 0 6px #fff}
+.bday .age b{font-family:var(--display);font-weight:400;font-size:52px;line-height:.9}
+.bday .age span{font-size:13px;font-weight:600;letter-spacing:.04em;margin-top:2px}
+.bal{position:absolute;width:34px;z-index:2;animation:sway 4s ease-in-out infinite}
+.bal .ic{width:34px;height:66px}
+.b1{top:-26px;inset-inline-start:8%;color:#ff7a9a}
+.b2{top:-40px;inset-inline-start:22%;color:#7b5bd6;animation-delay:.6s}
+.b3{top:-30px;inset-inline-end:10%;color:#3fb8af;animation-delay:1.2s}
+@keyframes sway{50%{transform:translateY(-8px) rotate(5deg)}}
+
+/* proposal */
+.proposal{background:radial-gradient(ellipse at 50% 0,#27335f 0,#141a36 55%,#0b0f22 100%);color:#fff;text-align:center;padding:92px 18px 96px;overflow:hidden}
+.stars i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.2;animation:tw 3.4s ease-in-out var(--d) infinite}
+@keyframes tw{50%{opacity:.95;box-shadow:0 0 10px 2px rgba(255,255,255,.7)}}
+.proposal .ring{width:92px;height:92px;position:relative;margin:0 auto;filter:drop-shadow(0 0 24px rgba(240,212,154,.6))}
+.proposal time{position:relative;display:block;margin-top:14px;font-family:var(--display);letter-spacing:.3em;color:var(--goldl);font-size:20px}
+.proposal h2{position:relative;font-family:var(--display);font-weight:400;font-size:clamp(54px,15vw,132px);line-height:1.05;margin-top:6px;background:linear-gradient(180deg,#fff7de,#e6bd6a 70%,#b98334);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pgrid{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px;margin:40px auto 0}
+.pgrid .ph{padding:6px;background:linear-gradient(150deg,#f6dc9a,#a8742b);border-radius:12px}
+.pgrid .ph img{border-radius:8px;aspect-ratio:4/5}
+.pcap{position:relative;font-family:var(--hand);font-size:clamp(24px,5.4vw,34px);margin-top:34px;color:#fff3d6;line-height:1.4}
+.proposal .kick{position:relative;color:var(--goldl);font-size:26px;margin-top:6px}
+
+
+.proposal{position:relative}
+.proposal>*:not(canvas):not(.aurora):not(.moon):not(.stars):not(.shoot){position:relative;z-index:2}
+.proposal .stars,.proposal .aurora,.proposal .moon,.proposal .shoot{position:absolute;inset:0;pointer-events:none;z-index:0}
+.proposal .stars i{position:absolute}
+.aurora{background:radial-gradient(ellipse 60% 40% at 20% 15%,rgba(120,70,200,.45),transparent 70%),radial-gradient(ellipse 55% 38% at 85% 30%,rgba(212,88,122,.35),transparent 70%),radial-gradient(ellipse 70% 30% at 50% 100%,rgba(207,159,82,.28),transparent 70%);animation:aur 14s ease-in-out infinite alternate}
+@keyframes aur{to{transform:translateY(24px) scale(1.06);opacity:.75}}
+.moon{inset:auto;top:46px;inset-inline-start:7%;width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fffdf0,#f6e7b6 60%,#d9bf7a);box-shadow:0 0 60px 18px rgba(246,231,182,.28),0 0 140px 50px rgba(246,231,182,.12)}
+.shoot i{position:absolute;top:var(--y);inset-inline-start:var(--x);width:140px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff,transparent);transform:rotate(25deg);opacity:0;animation:shoot 7s linear var(--d) infinite}
+.shoot i:nth-child(1){--y:8%;--x:62%;--d:1s}.shoot i:nth-child(2){--y:20%;--x:18%;--d:3.6s}.shoot i:nth-child(3){--y:12%;--x:40%;--d:5.4s}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(25deg)}3%{opacity:1}14%{opacity:0;transform:translate(-260px,120px) rotate(25deg)}100%{opacity:0}}
+.rayswrap{position:relative;width:92px;height:92px;margin:0 auto}
+.rayswrap .ring{position:relative;z-index:2}
+.rays{position:absolute;left:50%;top:50%;width:720px;height:720px;margin:-360px 0 0 -360px;z-index:1;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(246,220,154,.16) 0 4deg,transparent 4deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 68%);mask:radial-gradient(circle,#000 0,transparent 68%);animation:spin 70s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.proposal::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,rgba(246,220,154,.14),transparent 55%);pointer-events:none;z-index:0}
+
+
+.proposal>*:not(canvas):not(.aurora):not(.pbg):not(.stars):not(.shoot):not(.fairy):not(.petalfall){position:relative;z-index:2}
+.proposal .fairy,.proposal .petalfall{position:absolute;left:0;right:0;top:0;pointer-events:none;z-index:1}
+.fairy{height:70px}.fairy svg{position:absolute;inset:0;width:100%;height:100%}
+.fairy i{position:absolute;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff3c4;box-shadow:0 0 8px 3px rgba(255,226,140,.85),0 0 26px 10px rgba(255,190,90,.35);animation:bulb 3s ease-in-out var(--d) infinite}
+@keyframes bulb{50%{opacity:.55;transform:scale(.8)}}
+.petalfall{bottom:0;overflow:hidden}
+.rp{position:absolute;top:-50px;width:var(--s);height:calc(var(--s)*1.2);animation:pfall var(--t) linear var(--d) infinite;filter:drop-shadow(0 4px 5px rgba(0,0,0,.35))}
+@keyframes pfall{0%{transform:translate(0,0) rotate(0) rotateY(0)}50%{transform:translate(var(--x),55vh) rotate(180deg) rotateY(160deg)}100%{transform:translate(calc(var(--x)*-.6),115vh) rotate(380deg) rotateY(330deg)}}
+.proposal .rayswrap{width:min(86vw,380px);height:auto;margin:6px auto 0}
+.rayswrap .ringbox{position:relative;z-index:2;display:block;width:100%;height:auto;overflow:visible}
+.rayswrap .rays{top:34%}
+.ringbox .halo{animation:halo 4s ease-in-out infinite;transform-origin:200px 118px}
+@keyframes halo{50%{opacity:.6;transform:scale(1.08)}}
+.ringbox .glints use{animation:glint 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.ringbox .glints use:nth-child(2){animation-delay:.7s}.ringbox .glints use:nth-child(3){animation-delay:1.4s}.ringbox .glints use:nth-child(4){animation-delay:2s}.ringbox .glints use:nth-child(5){animation-delay:.3s}
+@keyframes glint{0%,100%{opacity:0;transform:scale(.2) rotate(0)}45%{opacity:1;transform:scale(1) rotate(45deg)}70%{opacity:0;transform:scale(.4) rotate(90deg)}}
+
+
+.proposal .pbg{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.pbg img{width:100%;height:100%;object-fit:cover;filter:blur(16px) brightness(.5) saturate(1.2);transform:scale(1.2)}
+.pbg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,12,38,.7),rgba(26,14,40,.42) 40%,rgba(30,10,30,.7))}
+.proposal>*:not(.pbg){}
+.aurora{opacity:.55;mix-blend-mode:screen}
+.proposal>.pbg{position:absolute!important}
+.rayswrap .ringbox{filter:drop-shadow(0 30px 40px rgba(0,0,0,.55))}
+
+.hfeat{position:relative;max-width:560px;margin:0 auto 34px;padding:0 18px}
+.hfeat .card{padding:16px 16px 26px;border:1px solid rgba(207,159,82,.6)}
+.hfeat .card .ph img{aspect-ratio:3/4;object-fit:cover}
+.hfeat figcaption .kick{font-size:34px;margin-top:12px}
+.hfeat figcaption p{font-size:22px}
+.hfeat figcaption .p2{font-size:28px}
+/* henna */
+.henna{background:linear-gradient(180deg,#fff8f2,#f3d6a8 18%,#d9a063 100%);text-align:center;padding:84px 18px 90px;color:#4a2412}
+.henna::before,.henna::after{content:"";position:absolute;inset-inline:0;height:26px;background:repeating-linear-gradient(90deg,#8a3b1e 0 14px,transparent 14px 22px,#e0a64f 22px 30px,transparent 30px 38px);opacity:.75}
+.henna::before{top:0}.henna::after{bottom:0}
+.henna time{display:block;font-family:var(--display);letter-spacing:.24em;font-size:19px;color:#8a3b1e}
+.henna h2{font-family:var(--display);font-weight:400;font-size:clamp(50px,13vw,110px);line-height:1.05;color:#6b2145;margin-top:6px;text-shadow:0 2px 0 rgba(255,255,255,.5)}
+.hgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:760px;margin:36px auto 0}
+.hgrid .ph{border:5px solid #fff;border-radius:6px;box-shadow:0 14px 28px -10px rgba(74,36,18,.5)}
+.hgrid .ph img{aspect-ratio:3/4}
+.henna .pcap{color:#6b2145}
+
+/* wedding */
+.wedding{background:radial-gradient(ellipse at 50% 0,#fff 0,#fff8ee 55%,#f6ead4 100%);text-align:center;padding:92px 18px 96px;overflow:hidden;border-block:10px double var(--gold)}
+.wtitle{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,4vw,34px)}
+.wtitle .fig{width:clamp(54px,14vw,100px);height:auto;filter:drop-shadow(0 8px 14px rgba(185,131,52,.35));animation:bob 4s ease-in-out infinite}
+.wtitle .fig:last-child{animation-delay:.8s}
+.wtitle time{display:block;font-family:var(--display);letter-spacing:.28em;color:var(--gold);font-size:19px}
+.wtitle h2{font-family:var(--display);font-weight:400;font-size:clamp(42px,11vw,92px);line-height:1.05;color:var(--plum);text-wrap:balance}
+.wgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:900px;margin:44px auto 0}
+.wgrid .ph{border:7px solid #fff;box-shadow:0 0 0 1px rgba(207,159,82,.6),0 16px 34px -12px rgba(42,26,60,.45);border-radius:4px}
+.wgrid .ph img{aspect-ratio:3/4}
+.wedding .pcap{color:var(--wine)}
+.sparkle{position:absolute;inset:0;background:radial-gradient(circle at 18% 20%,rgba(207,159,82,.25) 0 2px,transparent 3px),radial-gradient(circle at 80% 14%,rgba(207,159,82,.3) 0 3px,transparent 4px),radial-gradient(circle at 60% 64%,rgba(207,159,82,.2) 0 2px,transparent 3px),radial-gradient(circle at 10% 76%,rgba(207,159,82,.3) 0 3px,transparent 4px),radial-gradient(circle at 92% 82%,rgba(207,159,82,.25) 0 2px,transparent 3px);pointer-events:none}
+
+/* honeymoon */
+.honey{background:linear-gradient(180deg,#fff8f2,#ffe4ee 14%,#ffe9f1 60%,#fff8f2);overflow:hidden}
+.honey .chead time{display:inline-block;margin-top:14px;font-family:var(--display);letter-spacing:.14em;font-size:17px;background:var(--rose);color:#fff;padding:2px 18px 4px;border-radius:999px}
+.petals{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.petals i{position:absolute;top:-30px;width:var(--s);height:calc(var(--s)*.8);background:#ffb7cc;border-radius:100% 0 100% 0;opacity:.85;animation:fall var(--t) linear var(--d) infinite}
+@keyframes fall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(40px,50vh) rotate(160deg)}100%{transform:translate(-20px,105vh) rotate(340deg)}}
+.cols{position:relative;column-count:2;column-gap:14px;max-width:1040px;margin:0 auto;padding:0 14px}
+.hm{break-inside:avoid;margin-bottom:22px;padding-top:12px}
+.hm figcaption p{font-size:16px}
+.hm .card{padding:8px 8px 14px}
+.hm.in .card{animation:rise-in .8s cubic-bezier(.2,.7,.2,1) both}
+
+/* ---------- finale ---------- */
+.finale{position:relative;background:radial-gradient(ellipse at 50% 0,#4a1238 0,#2a0f2e 38%,#12091a 100%);color:#fff;text-align:center;padding:96px 18px 130px;overflow:hidden}
+.finale>*:not(canvas){position:relative;z-index:2}
+.finale::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.45) 100%);pointer-events:none;z-index:1}
+.finale .when{font-family:var(--display);letter-spacing:.3em;color:var(--goldl);font-size:19px}
+.finale h2{text-wrap:balance;font-family:var(--display);font-weight:400;font-size:clamp(44px,11.5vw,98px);line-height:1.08;margin-top:8px;background:linear-gradient(180deg,#fff 30%,var(--goldl));-webkit-background-clip:text;background-clip:text;color:transparent}
+.heart-hero{position:relative;width:min(88vw,540px);margin:26px auto 0}
+.heart-hero svg{display:block;width:100%;height:auto;overflow:visible;animation:beatb 1.6s ease-in-out infinite;filter:drop-shadow(0 30px 50px rgba(212,17,47,.55))}
+@keyframes beatb{0%,100%{transform:scale(1)}14%{transform:scale(1.045)}28%{transform:scale(1)}42%{transform:scale(1.03)}}
+.heart-hero .num{position:absolute;inset:0;display:grid;place-items:center;padding-bottom:7%;font-family:var(--display);font-size:clamp(120px,36vw,300px);line-height:1;background:linear-gradient(180deg,#fff9e3,#f1cf84 55%,#c18b36);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 10px rgba(80,0,15,.55))}
+.heart-hero .num small{display:block}
+
+/* envelope */
+.lsec{margin:70px auto 0;max-width:720px}
+.lsec .lt{font-family:var(--hand);font-size:clamp(26px,6vw,38px);color:var(--goldl);line-height:1.3}
+.env-stage{padding-top:calc(min(92vw,560px)/1.45*.62);transition:max-height 1.2s ease,opacity 1s ease,padding .9s ease;max-height:1200px}
+.env-stage.done{max-height:0;opacity:0;padding-top:0;overflow:hidden;pointer-events:none}
+.env{position:relative;display:block;width:min(92vw,560px);aspect-ratio:1.45;margin:22px auto 0;padding:0;border:0;background:none;cursor:pointer;perspective:1400px;-webkit-tap-highlight-color:transparent}
+.env-back{position:absolute;inset:0;border-radius:8px;background:linear-gradient(160deg,#8a1c38,#4f0c1e);box-shadow:0 40px 70px -20px rgba(0,0,0,.8),0 0 0 1px rgba(240,212,154,.35)}
+.peek{position:absolute;z-index:2;left:7%;right:7%;top:9%;bottom:5%;border-radius:4px;background:linear-gradient(180deg,#fffaf0,#f6ead2);box-shadow:0 2px 10px rgba(0,0,0,.25);transition:transform 1.2s cubic-bezier(.3,.1,.2,1) 0s;display:grid;place-items:center}
+.peek::before{content:"";position:absolute;inset:14px;border:1px solid rgba(176,26,51,.4);border-radius:2px}
+.peek .crown{width:64px;height:auto;opacity:.95}
+.fw{position:absolute;inset:0;z-index:3;filter:drop-shadow(0 -1.5px 0 rgba(240,212,154,.75))}
+.env-front{position:absolute;inset:0;border-radius:8px;background:linear-gradient(170deg,#a02441,#6a1129);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.flw{position:absolute;left:0;right:0;top:0;height:58%;z-index:4;transform-origin:top;filter:drop-shadow(0 2px 0 rgba(240,212,154,.8)) drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.flap{position:absolute;inset:0;background:linear-gradient(180deg,#b02a49,#85183a);clip-path:polygon(0 0,100% 0,50% 100%)}
+.seal{position:absolute;z-index:6;left:50%;top:58%;width:clamp(74px,19%,104px);aspect-ratio:1;transform:translate(-50%,-50%);filter:drop-shadow(0 8px 10px rgba(0,0,0,.5));animation:sealpulse 2.4s ease-in-out infinite}
+.seal svg{width:100%;height:100%;display:block}
+@keyframes sealpulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.07)}}
+.env-hint{margin-top:18px;font-family:var(--hand);font-size:24px;color:var(--goldl);animation:blink 2.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.45}}
+.env.open .seal{animation:sealbreak .8s ease forwards}
+@keyframes sealbreak{0%{transform:translate(-50%,-50%) scale(1)}22%{transform:translate(-50%,-50%) scale(1.22) rotate(-7deg);filter:drop-shadow(0 0 24px #ff5d7a) brightness(1.5)}100%{transform:translate(-50%,-10%) scale(.7) rotate(26deg);opacity:0}}
+.env.open .flw{animation:flapopen .9s cubic-bezier(.5,0,.2,1) .55s forwards}
+@keyframes flapopen{0%{transform:rotateX(0);z-index:4}49%{z-index:4}50%{z-index:1}100%{transform:rotateX(180deg);z-index:1}}
+.env.open .peek{transform:translateY(-74%);transition-delay:1.5s}
+.env.open{cursor:default}
+.env-hint.gone{display:none}
+
+/* letter paper */
+.paper{display:none;position:relative;max-width:700px;margin:0 auto;padding:62px 36px 56px;text-align:right;color:#3b2430;border-radius:4px;
+  background:
+   radial-gradient(ellipse at 0 0,rgba(176,120,60,.16),transparent 45%),radial-gradient(ellipse at 100% 100%,rgba(176,120,60,.18),transparent 45%),
+   url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .2  0 0 0 .09 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"),
+   linear-gradient(180deg,#fdf6e8,#f7ebd4);
+  box-shadow:inset 0 0 0 10px #fbf3e2,inset 0 0 0 11px rgba(176,26,51,.6),inset 0 0 0 15px #fbf3e2,inset 0 0 0 16px rgba(207,159,82,.9),0 50px 90px -20px rgba(0,0,0,.8),0 0 120px -20px rgba(212,17,47,.45)}
+.paper.show{display:block;animation:unfold 2s cubic-bezier(.3,.7,.2,1) both}
+@keyframes unfold{0%{clip-path:inset(0 0 100% 0);transform:translateY(-40px) scale(.96)}100%{clip-path:inset(0 0 0 0);transform:none}}
+.paper .crest{display:grid;place-items:center}
+.paper .crown{width:68px;height:auto}
+.paper .salute{font-family:var(--hand);font-weight:400;font-size:clamp(30px,7vw,44px);line-height:1.3;color:var(--red);text-align:center;margin-top:14px}
+.paper .rule{display:flex;align-items:center;gap:14px;justify-content:center;margin:12px 0 26px}
+.paper .rule i{flex:1;max-width:130px;height:1px;background:linear-gradient(90deg,transparent,#b8872f,transparent)}
+.paper .rule .ic{width:18px;height:18px}
+.paper p{font-family:var(--serif);font-size:clamp(19px,4.5vw,22px);line-height:1.95;margin:0 0 1.15em;text-wrap:pretty}
+.paper p.sign{font-family:var(--hand);font-size:clamp(25px,6vw,33px);line-height:1.6;color:var(--wine);text-align:center;margin:36px 0 0;padding-top:24px;border-top:1px solid rgba(184,135,47,.55)}
+.paper .h3{display:inline-flex;gap:6px;vertical-align:middle;margin-inline-start:6px}
+.paper .h3 .ic{width:28px;height:28px;animation:beat 1.4s ease-in-out infinite}
+.paper .h3 .ic:nth-child(2){animation-delay:.2s}.paper .h3 .ic:nth-child(3){animation-delay:.4s}
+@keyframes beat{50%{transform:scale(1.3)}}
+
+.closing{margin:78px auto 0;max-width:800px;font-family:var(--display);font-size:clamp(32px,7.8vw,62px);line-height:1.3;background:linear-gradient(180deg,#fff,#ffc9d6 55%,#ff8fa8);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance;filter:drop-shadow(0 4px 20px rgba(212,17,47,.4))}
+.hearts-row{display:flex;justify-content:center;gap:16px;margin-top:34px;font-size:40px}
+.hearts-row .ic{fill:var(--red);filter:drop-shadow(0 4px 12px rgba(255,60,90,.6));animation:beat 1.4s ease-in-out infinite}
+.hearts-row .ic:nth-child(2){animation-delay:.2s;fill:#ff5d7a}.hearts-row .ic:nth-child(3){animation-delay:.4s}
+
+/* ---------- lightbox ---------- */
+#lb{position:fixed;inset:0;z-index:90;background:rgba(15,10,24,.94);display:none;place-items:center;padding:16px;cursor:zoom-out}
+#lb.show{display:grid}
+#lb img{max-width:100%;max-height:92vh;width:auto;height:auto;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+
+@media (max-width:820px){
+  .wgrid .ph:last-child:nth-child(odd){grid-column:1/-1}
+  .tl{padding-inline-start:48px;padding-inline-end:14px}
+  .seg{display:flex;flex-direction:column;gap:44px;margin-bottom:44px}
+  .colr,.coll{display:contents}
+  .m.r,.m.l{order:var(--o)}
+  .tl::before{inset-inline-start:22px}
+  .m.wide{width:auto}
+  .m.r::after,.m.l::after{inset-inline-start:-34px;inset-inline-end:auto;top:30px}
+  .m.wide{margin-inline-start:-30px;margin-bottom:44px}
+  .coll{margin-top:0}
+  .cols{column-count:1;max-width:520px}
+  .paper{padding:54px 24px 46px}
+}
+@media (min-width:821px){
+  .hgrid{grid-template-columns:repeat(4,1fr);max-width:1000px}
+  .wgrid{grid-template-columns:repeat(3,1fr)}
+  .cols{column-count:3}
+  .hero{padding-top:90px}
+}
+</style>
+<noscript><style>.env-stage{display:none}.paper{display:block}</style></noscript>
+</head>
+<body class="locked">
+<div id="prog" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div id="gate" role="dialog" aria-label="פתיחת המתנה">
+  <canvas class="cv" id="cv-gate" aria-hidden="true"></canvas>
+  <div class="gate-in">
+    <div class="gate-gift"><svg class="ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="17" width="30" height="20" rx="2"/><rect x="3" y="11" width="34" height="8" rx="2"/><rect x="17.5" y="11" width="5" height="26" fill="#fff" opacity=".55"/><path d="M20 11c-5-8-12-4-8 0zm0 0c5-8 12-4 8 0z" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></div>
+    <h1>אשתי היקרה</h1>
+    <p>יש לי משהו בשבילך</p>
+    <button id="open" type="button">לפתיחה</button>
+    <p class="gate-hint">כדאי להפעיל את הקול</p>
+  </div>
+</div>
+
+<button id="snd" type="button" aria-label="השתקה או הפעלה של המוזיקה"><span class="bars"><i></i><i></i><i></i></span></button>
+<audio id="song" src="song1b.mp3" preload="auto"></audio>
+
+<header class="hero">
+  <canvas class="cv" id="cv-hero" aria-hidden="true"></canvas>
+  <div class="eyebrow">יום הולדת 28 שמח</div>
+  <h1>אשתי היקרה</h1>
+  <div class="bd">ביחד כבר <b id="days">4,000</b> ימים</div>
+  <div class="arch"><span class="ph"><img class="zoom" src="img/p10.jpg" width="667" height="1000" alt="אדיר ולירון" loading="lazy" decoding="async"></span></div>
+  <div class="counter"><span>מאז ה-29.12.2015</span></div>
+  <span class="cue" aria-hidden="true"></span>
+</header>
+
+<main>
+<section class="ch tl-ch"><header class="chead"><span class="ghost" aria-hidden="true">2016</span><h2>ההתחלה</h2><p>כל סיפור גדול מתחיל בתמונה אחת</p></header><div class="tl"><div class="seg"><div class="colr"><div class="m r" style="--o:0"><figure class="card" style="--r:-1.6deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p44.jpg" width="640" height="473" alt="התמונה הראשונה שלנו ביחד!" loading="lazy" decoding="async"></span></div><figcaption><time>29 בדצמבר 2015</time><span class="kick">התאריך שלנו</span><p>התמונה הראשונה שלנו ביחד!</p></figcaption></figure></div><div class="m r" style="--o:2"><figure class="card" style="--r:-0.8deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p48.jpg" width="1000" height="750" alt="את היחידה שיכולה לגרום לי להוריד את השפם בשביל תחפושת!" loading="lazy" decoding="async"></span></div><figcaption><time>מרץ 2016</time><p>את היחידה שיכולה לגרום לי להוריד את השפם בשביל תחפושת!</p></figcaption></figure></div><div class="m r" style="--o:4"><figure class="card" style="--r:-1.1deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p67.jpg" width="1000" height="750" alt="תודה שהיית המורה הפרטית שלי לכל מקצוע!!!" loading="lazy" decoding="async"></span></div><figcaption><time>אפריל 2016</time><p>תודה שהיית המורה הפרטית שלי לכל מקצוע!!!</p></figcaption></figure></div><div class="m r" style="--o:6"><figure class="card" style="--r:-1.6deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p66.jpg" width="801" height="1000" alt="כשחיינו בסרט ואמרנו ״בקרוב אצלנו״, ואנחנו עוד בחולצת בית ספר... אבל ידענו שהיום הזה יגיע ♥" loading="lazy" decoding="async"></span></div><figcaption><time>יוני 2016</time><span class="kick">לב שלי</span><p>כשחיינו בסרט ואמרנו ״בקרוב אצלנו״, ואנחנו עוד בחולצת בית ספר... אבל ידענו שהיום הזה יגיע ♥</p></figcaption></figure></div><div class="m r" style="--o:8"><figure class="card" style="--r:-0.8deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p71.jpg" width="1000" height="1000" alt="סינמ-מו זה החיים!!!" loading="lazy" decoding="async"></span></div><figcaption><time>יולי 2016</time><p>סינמ-מו זה החיים!!!</p></figcaption></figure></div></div><div class="coll"><div class="m l" style="--o:1"><figure class="card" style="--r:1.2deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p42.jpg" width="1000" height="1000" alt="מבין התמונות הראשונות שלנו ביחד" loading="lazy" decoding="async"></span></div><figcaption><time>ינואר 2016</time><p>מבין התמונות הראשונות שלנו ביחד</p></figcaption></figure></div><div class="m l" style="--o:3"><figure class="card" style="--r:1.7deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p55.jpg" width="1000" height="750" alt="מכירה לי אוכל חלבי לראשונה" loading="lazy" decoding="async"></span></div><figcaption><time>מרץ 2016</time><p>מכירה לי אוכל חלבי לראשונה</p></figcaption></figure></div><div class="m l" style="--o:5"><figure class="card" style="--r:0.9deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p58.jpg" width="1000" height="563" alt="בזכותך אפילו ל״ג בעומר הפך לחג מושלם!" loading="lazy" decoding="async"></span></div><figcaption><time>מאי 2016</time><p>בזכותך אפילו ל״ג בעומר הפך לחג מושלם!</p></figcaption></figure></div><div class="m l" style="--o:7"><figure class="card" style="--r:1.2deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p53.jpg" width="800" height="1000" alt="מסיבת הסיום של אהבת חיי" loading="lazy" decoding="async"></span></div><figcaption><time>יולי 2016</time><p>מסיבת הסיום של אהבת חיי</p></figcaption></figure></div><div class="m l" style="--o:9"><figure class="card" style="--r:1.7deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p72.jpg" width="649" height="660" alt="כמה דבקים היינו, ותמיד נשארנו!!!" loading="lazy" decoding="async"></span></div><figcaption><time>אוגוסט 2016</time><p>כמה דבקים היינו, ותמיד נשארנו!!!</p></figcaption></figure></div></div></div><div class="m wide"><div class="bday"><div class="bal b1"><svg class="ic" viewBox="0 0 40 78" aria-hidden="true"><ellipse cx="20" cy="22" rx="16" ry="20"/><path d="M20 42l-3.6 6h7.2z"/><path d="M20 48c-6 8 6 12 0 20s4 8 2 10" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/><ellipse cx="13" cy="14" rx="3.4" ry="6" fill="#fff" opacity=".35"/></svg></div><div class="bal b2"><svg class="ic" viewBox="0 0 40 78" aria-hidden="true"><ellipse cx="20" cy="22" rx="16" ry="20"/><path d="M20 42l-3.6 6h7.2z"/><path d="M20 48c-6 8 6 12 0 20s4 8 2 10" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/><ellipse cx="13" cy="14" rx="3.4" ry="6" fill="#fff" opacity=".35"/></svg></div><div class="bal b3"><svg class="ic" viewBox="0 0 40 78" aria-hidden="true"><ellipse cx="20" cy="22" rx="16" ry="20"/><path d="M20 42l-3.6 6h7.2z"/><path d="M20 48c-6 8 6 12 0 20s4 8 2 10" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/><ellipse cx="13" cy="14" rx="3.4" ry="6" fill="#fff" opacity=".35"/></svg></div><div class="age"><b>18</b><span>יום הולדת</span></div><figure class="card" style="--r:-1deg"><div class="phs"><span class="ph"><img class="zoom" src="img/p47.jpg" width="960" height="960" alt="יום הולדת 18 לאהבה שלי" loading="lazy" decoding="async"></span></div><figcaption><time>19 בדצמבר 2016</time><p>יום הולדת 18 לאהבה שלי</p></figcaption></figure></div></div><div class="seg"><div class="colr"><div class="m r" style="--o:11"><figure class="card" style="--r:0.9deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p57.jpg" width="743" height="801" alt="חוגגים שנה ביחד!" loading="lazy" decoding="async"></span></div><figcaption><time>29 בדצמבר 2016</time><span class="kick">שנה ראשונה ביחד</span><p>חוגגים שנה ביחד!</p></figcaption></figure></div></div><div class="coll"></div></div></div></section><div class="divider" aria-hidden="true"><i></i><svg class="ic red" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><i></i></div><section class="ch tl-ch"><header class="chead"><span class="ghost" aria-hidden="true">2017</span><h2>גדלים ביחד</h2><p>צבא, לימודים וטיולים, ותמיד אחד ליד השנייה</p></header><div class="tl"><div class="seg"><div class="colr"><div class="m r" style="--o:0"><figure class="card" style="--r:-1.6deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p59.jpg" width="801" height="1000" alt="אוכלים את שגב ביחדדד" loading="lazy" decoding="async"></span></div><figcaption><time>ינואר 2017</time><p>אוכלים את שגב ביחדדד</p></figcaption></figure></div><div class="m r" style="--o:2"><figure class="card" style="--r:-0.8deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p70.jpg" width="1000" height="1000" alt="סיום קורס משק״ית ת״ש!" loading="lazy" decoding="async"></span></div><figcaption><time>יוני 2017</time><p>סיום קורס משק״ית ת״ש!</p></figcaption></figure></div><div class="m r" style="--o:4"><figure class="card" style="--r:-1.1deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p33.jpg" width="800" height="1000" alt="תודה שאת זורמת איתי לימי הולדת במדבררר!" loading="lazy" decoding="async"></span></div><figcaption><time>ספטמבר 2017</time><p>תודה שאת זורמת איתי לימי הולדת במדבררר!</p></figcaption></figure></div><div class="m r" style="--o:6"><figure class="card" style="--r:-1.6deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p73.jpg" width="1000" height="749" alt="יוצאים לדרך, ביחד" loading="lazy" decoding="async"></span></div><figcaption><time>פברואר 2018</time><p>יוצאים לדרך, ביחד</p></figcaption></figure></div></div><div class="coll"><div class="m l" style="--o:1"><figure class="card" style="--r:1.2deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p61.jpg" width="800" height="1000" alt="היום שבו התגייסת" loading="lazy" decoding="async"></span></div><figcaption><time>4 באפריל 2017</time><p>היום שבו התגייסת</p></figcaption></figure></div><div class="m l" style="--o:3"><figure class="card" style="--r:1.7deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p43.jpg" width="1000" height="1000" alt="מסיבת הסיום שלי, ואת לצידי" loading="lazy" decoding="async"></span></div><figcaption><time>יוני 2017</time><p>מסיבת הסיום שלי, ואת לצידי</p></figcaption></figure></div><div class="m l" style="--o:5"><figure class="card" style="--r:0.9deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p8.jpg" width="567" height="1000" alt="סיום הטירונות שלי, ואת שם איתי" loading="lazy" decoding="async"></span></div><figcaption><time>ינואר 2018</time><p>סיום הטירונות שלי, ואת שם איתי</p></figcaption></figure></div><div class="m l" style="--o:7"><figure class="card" style="--r:1.2deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p62.jpg" width="995" height="995" alt="פראג ביחד!! איך גררתי אותך לקיר הזה 😂❤️" loading="lazy" decoding="async"></span></div><figcaption><time>אוגוסט 2019</time><p>פראג ביחד!! איך גררתי אותך לקיר הזה 😂❤️</p></figcaption></figure></div></div></div></div></section><div class="divider" aria-hidden="true"><i></i><svg class="ic red" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><i></i></div><section class="ch tl-ch"><header class="chead"><span class="ghost" aria-hidden="true">2020</span><h2>עוד ועוד ביחד</h2><p>שנים שעברו מהר, כי איתך הכל עובר מהר</p></header><div class="tl"><div class="seg"><div class="colr"><div class="m r" style="--o:0"><figure class="card" style="--r:-1.6deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p65.jpg" width="1000" height="1000" alt="היום שבו אכלת אקונומיקהההה 😂" loading="lazy" decoding="async"></span></div><figcaption><time>פברואר 2020</time><p>היום שבו אכלת אקונומיקהההה 😂</p></figcaption></figure></div></div><div class="coll"><div class="m l" style="--o:1"><figure class="card" style="--r:1.2deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p60.jpg" width="800" height="1000" alt="לב שלי" loading="lazy" decoding="async"></span></div><figcaption><time>אפריל 2020</time><span class="kick">לב שלי</span></figcaption></figure></div></div></div><div class="m wide"><div class="bday"><div class="bal b1"><svg class="ic" viewBox="0 0 40 78" aria-hidden="true"><ellipse cx="20" cy="22" rx="16" ry="20"/><path d="M20 42l-3.6 6h7.2z"/><path d="M20 48c-6 8 6 12 0 20s4 8 2 10" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/><ellipse cx="13" cy="14" rx="3.4" ry="6" fill="#fff" opacity=".35"/></svg></div><div class="bal b2"><svg class="ic" viewBox="0 0 40 78" aria-hidden="true"><ellipse cx="20" cy="22" rx="16" ry="20"/><path d="M20 42l-3.6 6h7.2z"/><path d="M20 48c-6 8 6 12 0 20s4 8 2 10" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/><ellipse cx="13" cy="14" rx="3.4" ry="6" fill="#fff" opacity=".35"/></svg></div><div class="bal b3"><svg class="ic" viewBox="0 0 40 78" aria-hidden="true"><ellipse cx="20" cy="22" rx="16" ry="20"/><path d="M20 42l-3.6 6h7.2z"/><path d="M20 48c-6 8 6 12 0 20s4 8 2 10" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/><ellipse cx="13" cy="14" rx="3.4" ry="6" fill="#fff" opacity=".35"/></svg></div><div class="age"><b>22</b><span>יום הולדת</span></div><figure class="card" style="--r:-1deg"><div class="phs"><span class="ph"><img class="zoom" src="img/p50.jpg" width="562" height="1000" alt="יום הולדת 22, בסגנון המירוץ למיליון" loading="lazy" decoding="async"></span></div><figcaption><time>19 בדצמבר 2020</time><p>יום הולדת 22, בסגנון המירוץ למיליון</p></figcaption></figure></div></div><div class="seg"><div class="colr"><div class="m r" style="--o:3"><figure class="card" style="--r:1.7deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p0.jpg" width="750" height="1000" alt="כשעברת ניתוח, היינו בזה ביחד, בכל התהליך" loading="lazy" decoding="async"></span></div><figcaption><time>יולי 2022</time><p>כשעברת ניתוח, היינו בזה ביחד, בכל התהליך</p></figcaption></figure></div></div><div class="coll"><div class="m l" style="--o:4"><figure class="card" style="--r:-1.1deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p68.jpg" width="871" height="1000" alt="תמיד את מביאה את המזל! מאז הנבחרת לא ניצחה משחק אחד!!" loading="lazy" decoding="async"></span></div><figcaption><time>ספטמבר 2022</time><p>תמיד את מביאה את המזל! מאז הנבחרת לא ניצחה משחק אחד!!</p></figcaption></figure></div></div></div><div class="m wide"><div class="bday"><div class="bal b1"><svg class="ic" viewBox="0 0 40 78" aria-hidden="true"><ellipse cx="20" cy="22" rx="16" ry="20"/><path d="M20 42l-3.6 6h7.2z"/><path d="M20 48c-6 8 6 12 0 20s4 8 2 10" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/><ellipse cx="13" cy="14" rx="3.4" ry="6" fill="#fff" opacity=".35"/></svg></div><div class="bal b2"><svg class="ic" viewBox="0 0 40 78" aria-hidden="true"><ellipse cx="20" cy="22" rx="16" ry="20"/><path d="M20 42l-3.6 6h7.2z"/><path d="M20 48c-6 8 6 12 0 20s4 8 2 10" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/><ellipse cx="13" cy="14" rx="3.4" ry="6" fill="#fff" opacity=".35"/></svg></div><div class="bal b3"><svg class="ic" viewBox="0 0 40 78" aria-hidden="true"><ellipse cx="20" cy="22" rx="16" ry="20"/><path d="M20 42l-3.6 6h7.2z"/><path d="M20 48c-6 8 6 12 0 20s4 8 2 10" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6"/><ellipse cx="13" cy="14" rx="3.4" ry="6" fill="#fff" opacity=".35"/></svg></div><div class="age"><b>24</b><span>יום הולדת</span></div><figure class="card" style="--r:-1deg"><div class="phs"><span class="ph"><img class="zoom" src="img/p56.jpg" width="1000" height="750" alt="יום הולדת 24, על הים" loading="lazy" decoding="async"></span></div><figcaption><time>19 בדצמבר 2022</time><p>יום הולדת 24, על הים</p></figcaption></figure></div></div></div></section><div class="divider" aria-hidden="true"><i></i><svg class="ic red" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><i></i></div><section class="ch proposal"><div class="pbg" aria-hidden="true"><img class="" src="img/p34.jpg" width="1000" height="999" alt="" loading="lazy" decoding="async"></div><div class="aurora" aria-hidden="true"></div><div class="fairy" aria-hidden="true"><svg viewBox="0 0 100 70" preserveAspectRatio="none"><path d="M0 8 Q25 50 50 8 T100 8" fill="none" stroke="rgba(255,236,190,.35)" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg><i style="left:0.00%;top:8.0px;--d:0.00s"></i><i style="left:6.25%;top:17.2px;--d:0.37s"></i><i style="left:12.50%;top:23.8px;--d:0.74s"></i><i style="left:18.75%;top:27.7px;--d:1.11s"></i><i style="left:25.00%;top:29.0px;--d:1.48s"></i><i style="left:31.25%;top:27.7px;--d:1.85s"></i><i style="left:37.50%;top:23.8px;--d:2.22s"></i><i style="left:43.75%;top:17.2px;--d:2.59s"></i><i style="left:50.00%;top:8.0px;--d:2.96s"></i><i style="left:50.00%;top:8.0px;--d:0.90s"></i><i style="left:56.25%;top:17.2px;--d:1.27s"></i><i style="left:62.50%;top:23.8px;--d:1.64s"></i><i style="left:68.75%;top:27.7px;--d:2.01s"></i><i style="left:75.00%;top:29.0px;--d:2.38s"></i><i style="left:81.25%;top:27.7px;--d:2.75s"></i><i style="left:87.50%;top:23.8px;--d:0.12s"></i><i style="left:93.75%;top:17.2px;--d:0.49s"></i><i style="left:100.00%;top:8.0px;--d:0.86s"></i></div><div class="petalfall" aria-hidden="true"><svg class="rp" viewBox="0 0 40 48" style="left:3%;--d:-0.0s;--t:9.0s;--s:22px;--x:-45px"><use href="#petal"/></svg><svg class="rp" viewBox="0 0 40 48" style="left:10%;--d:-1.9s;--t:10.3s;--s:27px;--x:-8px"><use href="#petal"/></svg><svg class="rp" viewBox="0 0 40 48" style="left:17%;--d:-3.8s;--t:11.6s;--s:32px;--x:29px"><use href="#petal"/></svg><svg class="rp" viewBox="0 0 40 48" style="left:24%;--d:-5.7s;--t:12.9s;--s:37px;--x:-24px"><use href="#petal"/></svg><svg class="rp" viewBox="0 0 40 48" style="left:31%;--d:-7.6s;--t:14.2s;--s:22px;--x:13px"><use href="#petal"/></svg><svg class="rp" viewBox="0 0 40 48" style="left:38%;--d:-9.5s;--t:15.5s;--s:27px;--x:-40px"><use href="#petal"/></svg><svg class="rp" viewBox="0 0 40 48" style="left:45%;--d:-11.4s;--t:9.8s;--s:32px;--x:-3px"><use href="#petal"/></svg><svg class="rp" viewBox="0 0 40 48" style="left:52%;--d:-13.3s;--t:11.1s;--s:37px;--x:34px"><use href="#petal"/></svg><svg class="rp" viewBox="0 0 40 48" style="left:59%;--d:-1.2s;--t:12.4s;--s:22px;--x:-19px"><use href="#petal"/></svg><svg class="rp" viewBox="0 0 40 48" style="left:66%;--d:-3.1s;--t:13.7s;--s:27px;--x:18px"><use href="#petal"/></svg><svg class="rp" viewBox="0 0 40 48" style="left:73%;--d:-5.0s;--t:15.0s;--s:32px;--x:-35px"><use href="#petal"/></svg><svg class="rp" viewBox="0 0 40 48" style="left:80%;--d:-6.9s;--t:9.3s;--s:37px;--x:2px"><use href="#petal"/></svg><svg class="rp" viewBox="0 0 40 48" style="left:87%;--d:-8.8s;--t:10.6s;--s:22px;--x:39px"><use href="#petal"/></svg><svg class="rp" viewBox="0 0 40 48" style="left:94%;--d:-10.7s;--t:11.9s;--s:27px;--x:-14px"><use href="#petal"/></svg><svg class="rp" viewBox="0 0 40 48" style="left:5%;--d:-12.6s;--t:13.2s;--s:32px;--x:23px"><use href="#petal"/></svg><svg class="rp" viewBox="0 0 40 48" style="left:12%;--d:-0.5s;--t:14.5s;--s:37px;--x:-30px"><use href="#petal"/></svg></div><div class="stars" aria-hidden="true"><i style="left:43%;top:22%;--d:1.6s;--s:2px"></i><i style="left:11%;top:71%;--d:0.4s;--s:2px"></i><i style="left:66%;top:30%;--d:0.1s;--s:4px"></i><i style="left:55%;top:11%;--d:1.0s;--s:4px"></i><i style="left:9%;top:75%;--d:0.5s;--s:3px"></i><i style="left:82%;top:83%;--d:2.3s;--s:2px"></i><i style="left:75%;top:77%;--d:1.6s;--s:3px"></i><i style="left:7%;top:74%;--d:3.4s;--s:3px"></i><i style="left:55%;top:21%;--d:2.2s;--s:3px"></i><i style="left:73%;top:90%;--d:0.7s;--s:3px"></i><i style="left:49%;top:15%;--d:2.2s;--s:2px"></i><i style="left:74%;top:10%;--d:2.5s;--s:4px"></i><i style="left:89%;top:71%;--d:1.7s;--s:3px"></i><i style="left:61%;top:77%;--d:3.7s;--s:3px"></i><i style="left:40%;top:34%;--d:3.2s;--s:3px"></i><i style="left:12%;top:76%;--d:1.2s;--s:4px"></i><i style="left:45%;top:96%;--d:1.8s;--s:2px"></i><i style="left:17%;top:68%;--d:1.7s;--s:3px"></i><i style="left:21%;top:65%;--d:1.7s;--s:2px"></i><i style="left:73%;top:76%;--d:3.2s;--s:3px"></i><i style="left:45%;top:91%;--d:1.4s;--s:4px"></i><i style="left:76%;top:61%;--d:0.3s;--s:2px"></i><i style="left:36%;top:63%;--d:2.8s;--s:2px"></i><i style="left:9%;top:96%;--d:2.8s;--s:4px"></i><i style="left:38%;top:94%;--d:1.5s;--s:3px"></i><i style="left:4%;top:62%;--d:1.4s;--s:2px"></i><i style="left:65%;top:10%;--d:0.9s;--s:3px"></i><i style="left:18%;top:97%;--d:1.0s;--s:4px"></i><i style="left:65%;top:13%;--d:0.7s;--s:4px"></i><i style="left:72%;top:38%;--d:3.5s;--s:4px"></i><i style="left:72%;top:38%;--d:2.8s;--s:3px"></i><i style="left:89%;top:51%;--d:3.8s;--s:3px"></i><i style="left:12%;top:25%;--d:0.6s;--s:3px"></i><i style="left:3%;top:65%;--d:3.3s;--s:3px"></i><i style="left:35%;top:39%;--d:0.0s;--s:4px"></i><i style="left:70%;top:50%;--d:2.4s;--s:3px"></i><i style="left:18%;top:91%;--d:3.4s;--s:2px"></i><i style="left:60%;top:90%;--d:3.2s;--s:4px"></i><i style="left:52%;top:54%;--d:1.6s;--s:4px"></i><i style="left:83%;top:54%;--d:0.2s;--s:2px"></i><i style="left:28%;top:59%;--d:0.6s;--s:3px"></i><i style="left:78%;top:9%;--d:0.4s;--s:3px"></i><i style="left:70%;top:15%;--d:3.8s;--s:2px"></i><i style="left:11%;top:29%;--d:2.5s;--s:3px"></i><i style="left:83%;top:35%;--d:3.8s;--s:3px"></i><i style="left:62%;top:18%;--d:0.5s;--s:4px"></i><i style="left:61%;top:64%;--d:1.9s;--s:2px"></i><i style="left:20%;top:16%;--d:3.0s;--s:3px"></i><i style="left:63%;top:91%;--d:0.6s;--s:2px"></i><i style="left:28%;top:70%;--d:1.4s;--s:2px"></i><i style="left:69%;top:41%;--d:3.9s;--s:2px"></i><i style="left:91%;top:36%;--d:2.1s;--s:3px"></i><i style="left:47%;top:31%;--d:2.1s;--s:3px"></i><i style="left:83%;top:31%;--d:2.5s;--s:3px"></i><i style="left:32%;top:54%;--d:3.0s;--s:3px"></i><i style="left:27%;top:69%;--d:2.0s;--s:2px"></i><i style="left:5%;top:38%;--d:1.9s;--s:3px"></i><i style="left:90%;top:80%;--d:3.8s;--s:4px"></i><i style="left:94%;top:47%;--d:3.8s;--s:3px"></i><i style="left:12%;top:31%;--d:0.4s;--s:4px"></i><i style="left:27%;top:46%;--d:0.8s;--s:2px"></i><i style="left:63%;top:86%;--d:1.4s;--s:2px"></i><i style="left:86%;top:18%;--d:3.6s;--s:3px"></i><i style="left:63%;top:25%;--d:1.7s;--s:3px"></i><i style="left:13%;top:95%;--d:1.6s;--s:4px"></i><i style="left:97%;top:13%;--d:2.9s;--s:3px"></i><i style="left:18%;top:6%;--d:0.6s;--s:4px"></i><i style="left:85%;top:21%;--d:2.4s;--s:4px"></i><i style="left:86%;top:47%;--d:0.6s;--s:3px"></i><i style="left:4%;top:4%;--d:3.2s;--s:2px"></i><i style="left:69%;top:20%;--d:1.7s;--s:3px"></i><i style="left:29%;top:6%;--d:1.0s;--s:3px"></i><i style="left:66%;top:33%;--d:3.1s;--s:3px"></i><i style="left:35%;top:72%;--d:1.7s;--s:3px"></i><i style="left:9%;top:97%;--d:1.4s;--s:4px"></i><i style="left:86%;top:77%;--d:3.3s;--s:4px"></i><i style="left:66%;top:19%;--d:2.1s;--s:2px"></i><i style="left:58%;top:26%;--d:2.4s;--s:3px"></i><i style="left:24%;top:21%;--d:1.9s;--s:2px"></i><i style="left:73%;top:10%;--d:1.3s;--s:4px"></i><i style="left:15%;top:74%;--d:0.2s;--s:3px"></i><i style="left:37%;top:8%;--d:3.1s;--s:4px"></i><i style="left:73%;top:6%;--d:3.0s;--s:2px"></i><i style="left:58%;top:44%;--d:2.5s;--s:3px"></i><i style="left:90%;top:38%;--d:1.8s;--s:4px"></i><i style="left:66%;top:34%;--d:2.8s;--s:3px"></i><i style="left:73%;top:28%;--d:3.4s;--s:3px"></i><i style="left:55%;top:18%;--d:1.6s;--s:3px"></i><i style="left:11%;top:88%;--d:1.0s;--s:2px"></i><i style="left:29%;top:88%;--d:1.2s;--s:2px"></i></div><div class="shoot" aria-hidden="true"><i></i><i></i><i></i></div><canvas class="cv" id="cv-prop" aria-hidden="true"></canvas><div class="rayswrap"><div class="rays" aria-hidden="true"></div><svg viewBox="0 -24 400 384" class="ringbox" role="img" aria-label="טבעת יהלום בקופסה"><defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset=".28" stop-color="#e9bf5e"/><stop offset=".55" stop-color="#9a6718"/><stop offset=".78" stop-color="#f4d487"/><stop offset="1" stop-color="#b9842a"/></linearGradient>
+<linearGradient id="velv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e1d3d"/><stop offset=".6" stop-color="#5a0d24"/><stop offset="1" stop-color="#34050f"/></linearGradient>
+<linearGradient id="lidg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a3284a"/><stop offset=".5" stop-color="#5e0f27"/><stop offset="1" stop-color="#3a0714"/></linearGradient>
+<linearGradient id="satin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d1230"/><stop offset=".35" stop-color="#c45a78"/><stop offset=".5" stop-color="#7e1a3a"/><stop offset=".8" stop-color="#4a0b1e"/><stop offset="1" stop-color="#6d1230"/></linearGradient>
+<radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff8dc" stop-opacity=".85"/><stop offset=".35" stop-color="#ffe29a" stop-opacity=".3"/><stop offset="1" stop-color="#ffe29a" stop-opacity="0"/></radialGradient>
+<linearGradient id="d1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe6ff"/></linearGradient>
+<linearGradient id="d2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f1ff"/><stop offset="1" stop-color="#9fb8e8"/></linearGradient>
+<linearGradient id="d3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0f7"/><stop offset="1" stop-color="#d9b6e8"/></linearGradient>
+<linearGradient id="d4" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7fa3d9"/><stop offset="1" stop-color="#f2f8ff"/></linearGradient>
+<filter id="vel" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 .6  0 0 0 0 .1  0 0 0 0 .2  0 0 0 .5 0" result="nn"/><feComposite in="nn" in2="SourceGraphic" operator="in" result="m"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="m"/></feMerge></filter>
+<filter id="blur6"><feGaussianBlur stdDeviation="6"/></filter><filter id="blur2"><feGaussianBlur stdDeviation="1.6"/></filter>
+<symbol id="star" viewBox="-10 -10 20 20"><path d="M0-10 L1.6-1.6 L10 0 L1.6 1.6 L0 10 L-1.6 1.6 L-10 0 L-1.6-1.6Z" fill="#fff"/></symbol>
+</defs>
+<ellipse cx="200" cy="338" rx="150" ry="14" fill="#000" opacity=".5" filter="url(#blur6)"/>
+<circle cx="200" cy="90" r="170" fill="url(#halo)" class="halo"/>
+<path d="M62 238 L80 12 Q200 -30 320 12 L338 238 Z" fill="url(#lidg)" filter="url(#vel)"/>
+<path d="M84 228 L96 28 Q200 0 304 28 L316 228 Z" fill="url(#satin)" opacity=".95"/>
+<path d="M96 28 Q200 0 304 28" fill="none" stroke="#e7c06a" stroke-width="2.4" opacity=".9"/>
+<path d="M62 238 L80 12 Q200 -30 320 12 L338 238" fill="none" stroke="#f2d68e" stroke-width="1.6" opacity=".55"/>
+<path d="M52 236 Q200 214 348 236 L348 262 Q200 286 52 262 Z" fill="#26040c" filter="url(#vel)"/>
+<image href="img/ring.webp" x="130" y="51" width="140" height="195"/>
+<path d="M44 240 Q200 276 356 240 L366 344 Q200 372 34 344 Z" fill="url(#velv)" filter="url(#vel)"/>
+<path d="M44 240 Q200 276 356 240" fill="none" stroke="url(#gold)" stroke-width="3.2"/>
+<path d="M36 336 Q200 364 364 336" fill="none" stroke="#e7c06a" stroke-width="1.2" opacity=".55"/>
+<g class="glints"><use href="#star" x="186" y="64" width="14" height="14" transform="translate(-7 -7)"/><use href="#star" x="216" y="72" width="10" height="10" transform="translate(-5 -5)"/><use href="#star" x="203" y="78" width="30" height="30" transform="translate(-15 -15)"/><use href="#star" x="236" y="150" width="9" height="9" transform="translate(-4 -4)"/><use href="#star" x="160" y="150" width="8" height="8" transform="translate(-4 -4)"/></g>
+</svg></div><time>21.09.2024</time><h2>אלף פעם כן</h2><div class="pgrid"><span class="ph"><img class="zoom" src="img/p34.jpg" width="1000" height="999" alt="היום שבו שאלתי, ואת אמרת כן." loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/p35.jpg" width="1000" height="999" alt="היום שבו שאלתי, ואת אמרת כן." loading="lazy" decoding="async"></span></div><p class="pcap">היום שבו שאלתי, ואת אמרת כן.</p><span class="kick">אהבת חיי</span></section><div class="divider" aria-hidden="true"><i></i><svg class="ic red" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><i></i></div><section class="ch tl-ch"><header class="chead"><span class="ghost" aria-hidden="true">2025</span><h2>בדרך אל החתונה</h2><p>סוגרים תאריך, מגשימים חלומות, וסופרים ימים</p></header><div class="tl"><div class="seg"><div class="colr"><div class="m r" style="--o:0"><figure class="card g2" style="--r:-1.6deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p2.jpg" width="750" height="1000" alt="המשרד שבו סגרנו את התאריך לחתונה" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/p3.jpg" width="750" height="1000" alt="המשרד שבו סגרנו את התאריך לחתונה" loading="lazy" decoding="async"></span></div><figcaption><time>נובמבר 2024</time><p>המשרד שבו סגרנו את התאריך לחתונה</p></figcaption></figure></div><div class="m r" style="--o:2"><figure class="card" style="--r:-0.8deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p63.jpg" width="800" height="1000" alt="סיום התואר שלי. עברנו את זה ביחד." loading="lazy" decoding="async"></span></div><figcaption><time>יולי 2025</time><p>סיום התואר שלי. עברנו את זה ביחד.</p></figcaption></figure></div><div class="m r" style="--o:4"><figure class="card g2" style="--r:-1.1deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p5.jpg" width="750" height="1000" alt="תודה שבזכותך אני מגשים חלומות ילדות שלי!" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/p6.jpg" width="750" height="1000" alt="תודה שבזכותך אני מגשים חלומות ילדות שלי!" loading="lazy" decoding="async"></span></div><figcaption><time>אוקטובר 2025</time><p>תודה שבזכותך אני מגשים חלומות ילדות שלי!</p><p class="p2">ובע״ה אני אקנה לך רכב כזה בקרוב!!!</p></figcaption></figure></div><div class="m r" style="--o:6"><figure class="card" style="--r:-1.6deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/n17.jpg" width="750" height="1000" alt="מסיבת רווקות של שרופי שלי" loading="lazy" decoding="async"></span></div><figcaption><time>דצמבר 2025</time><p>מסיבת רווקות של שרופי שלי</p></figcaption></figure></div><div class="m r" style="--o:8"><figure class="card" style="--r:-0.8deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/invite.jpg" width="778" height="1000" alt="ההזמנה לחתונה שלנו" loading="lazy" decoding="async"></span></div><figcaption><time>דצמבר 2025</time><p>ההזמנה לחתונה שלנו</p></figcaption></figure></div></div><div class="coll"><div class="m l" style="--o:1"><figure class="card" style="--r:1.2deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p4.jpg" width="750" height="1000" alt="הכי רגועה עליי" loading="lazy" decoding="async"></span></div><figcaption><time>אפריל 2025</time><span class="kick">שרופי שלי</span><p>הכי רגועה עליי</p></figcaption></figure></div><div class="m l" style="--o:3"><figure class="card" style="--r:1.7deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p19.jpg" width="750" height="1000" alt="הדרכים לעבודה ביחד. אני מתגעגע לנסיעות ביחד כל יום ויום." loading="lazy" decoding="async"></span></div><figcaption><time>ספטמבר 2025</time><p>הדרכים לעבודה ביחד. אני מתגעגע לנסיעות ביחד כל יום ויום.</p></figcaption></figure></div><div class="m l" style="--o:5"><figure class="card" style="--r:0.9deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p7.jpg" width="750" height="1000" alt="נשיקה קטנה, כמו תמיד" loading="lazy" decoding="async"></span></div><figcaption><time>נובמבר 2025</time><span class="kick">לב שלי</span><p>נשיקה קטנה, כמו תמיד</p></figcaption></figure></div><div class="m l" style="--o:7"><figure class="card g2" style="--r:1.2deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/n18.jpg" width="666" height="1000" alt="במקווה שלך לב שלי, יפה וטהורה כמו הלב שלך" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/n20.jpg" width="666" height="1000" alt="במקווה שלך לב שלי, יפה וטהורה כמו הלב שלך" loading="lazy" decoding="async"></span></div><figcaption><p>במקווה שלך לב שלי, יפה וטהורה כמו הלב שלך</p></figcaption></figure></div><div class="m l" style="--o:9"><figure class="card" style="--r:1.7deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p9.jpg" width="944" height="833" alt="מאוהב בג׳וג׳ו שלי" loading="lazy" decoding="async"></span></div><figcaption><time>דצמבר 2025</time><span class="kick">soso &amp; jojo</span><p>מאוהב בג׳וג׳ו שלי</p></figcaption></figure></div></div></div></div></section><div class="divider" aria-hidden="true"><i></i><svg class="ic red" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><i></i></div><section class="ch henna"><div class="orn" aria-hidden="true"></div><time>18 בדצמבר 2025</time><h2>החינה שלנו</h2><div class="hgrid"><span class="ph"><img class="zoom" src="img/p36.jpg" width="750" height="1000" alt="החינה שלנו" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/p37.jpg" width="750" height="1000" alt="החינה שלנו" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/p52.jpg" width="562" height="1000" alt="החינה שלנו" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/p51.jpg" width="562" height="1000" alt="החינה שלנו" loading="lazy" decoding="async"></span></div><p class="pcap">מלכה שלי, עם תרבוש וכל הלב</p></section><div class="divider" aria-hidden="true"><i></i><svg class="ic red" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><i></i></div><section class="ch wedding"><div class="sparkle" aria-hidden="true"></div><div class="wtitle"><svg viewBox="0 0 70 130" class="fig" aria-label="חתן"><circle cx="35" cy="16" r="11" fill="#f1cfb7"/><path d="M26 10c2-9 16-9 18 0-5-3-13-3-18 0z" fill="#2a1d33"/><path d="M14 40c0-8 8-14 21-14s21 6 21 14v44H14z" fill="#2a1d33"/><path d="M27 28l8 22 8-22z" fill="#fff"/><path d="M35 50l-9-22-6 4 9 26zM35 50l9-22 6 4-9 26z" fill="#3b2a48"/><path d="M29 30l6 4 6-4-3-3h-6z" fill="#7c2a45"/><rect x="18" y="84" width="14" height="42" rx="3" fill="#2a1d33"/><rect x="38" y="84" width="14" height="42" rx="3" fill="#2a1d33"/><rect x="31" y="58" width="8" height="10" rx="1" fill="#fff"/></svg><div><time>29 בדצמבר 2025</time><h2>החתונה שלנו</h2></div><svg viewBox="0 0 90 130" class="fig" aria-label="כלה"><path d="M45 6c-16 0-24 14-24 32 0 14 4 26 4 38h40c0-12 4-24 4-38C69 20 61 6 45 6z" fill="#fff" opacity=".7"/><circle cx="45" cy="22" r="10" fill="#f1cfb7"/><path d="M34 18c2-10 20-10 22 0-3-5-19-5-22 0z" fill="#5a2f1f"/><path d="M33 36c0-5 5-9 12-9s12 4 12 9l5 34H28z" fill="#fff"/><path d="M28 70h34l22 56H6z" fill="#fff" stroke="#e7c98d" stroke-width="2"/><path d="M45 70v56M33 70L22 126M57 70l11 56" stroke="#efe3c8" stroke-width="1.4" fill="none"/><path d="M33 66h24" stroke="#e7c98d" stroke-width="3"/><g transform="translate(60 62) rotate(18)"><path d="M0 0l-4 18" stroke="#6f9a5e" stroke-width="3"/><circle cx="1" cy="-3" r="4.5" fill="#fff" stroke="#d9c9a8"/><circle cx="-5" cy="1" r="4" fill="#ffd9e2"/><circle cx="6" cy="2" r="4" fill="#fff" stroke="#d9c9a8"/></g></svg></div><div class="wgrid"><span class="ph"><img class="zoom" src="img/p10.jpg" width="667" height="1000" alt="החתונה שלנו" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/p11.jpg" width="667" height="1000" alt="החתונה שלנו" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/p12.jpg" width="668" height="1000" alt="החתונה שלנו" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/p13.jpg" width="558" height="1000" alt="החתונה שלנו" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/p18.jpg" width="628" height="1000" alt="החתונה שלנו" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/p64.jpg" width="750" height="1000" alt="החתונה שלנו" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/n15.jpg" width="666" height="1000" alt="החתונה שלנו" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/n16.jpg" width="709" height="1000" alt="החתונה שלנו" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/n19.jpg" width="600" height="700" alt="החתונה שלנו" loading="lazy" decoding="async"></span></div><p class="pcap">היום שבו נהיית אשתי</p></section><div class="divider" aria-hidden="true"><i></i><svg class="ic red" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><i></i></div><section class="ch tl-ch"><header class="chead"><span class="ghost" aria-hidden="true">2026</span><h2>אשתי</h2><p>הבית שלנו, הערבים שלנו, והגאווה שלי</p></header><div class="tl"><div class="seg"><div class="colr"><div class="m r" style="--o:0"><figure class="card" style="--r:-1.6deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p14.jpg" width="750" height="1000" alt="שרופי שלי" loading="lazy" decoding="async"></span></div><figcaption><time>ינואר 2026</time><span class="kick">שרופי שלי</span></figcaption></figure></div><div class="m r" style="--o:2"><figure class="card g2" style="--r:-0.8deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p16.jpg" width="1000" height="750" alt="תודה על הזמן שהקדשת כדי ללכת איתי לכנס Data אחרי העבודה. את עושה הכל כדי שאתפתח, ולא רוצה שאשאר מאחור בחיים." loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/p17.jpg" width="360" height="480" alt="תודה על הזמן שהקדשת כדי ללכת איתי לכנס Data אחרי העבודה. את עושה הכל כדי שאתפתח, ולא רוצה שאשאר מאחור בחיים." loading="lazy" decoding="async"></span></div><figcaption><time>פברואר 2026</time><p>תודה על הזמן שהקדשת כדי ללכת איתי לכנס Data אחרי העבודה. את עושה הכל כדי שאתפתח, ולא רוצה שאשאר מאחור בחיים.</p></figcaption></figure></div></div><div class="coll"><div class="m l" style="--o:1"><figure class="card" style="--r:1.2deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p15.jpg" width="360" height="480" alt="תודה על המאכלים המיוחדים ועל הערבים המדהימים ביחד" loading="lazy" decoding="async"></span></div><figcaption><time>פברואר 2026</time><p>תודה על המאכלים המיוחדים ועל הערבים המדהימים ביחד</p></figcaption></figure></div><div class="m l" style="--o:3"><figure class="card" style="--r:1.7deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/degree.jpg" width="750" height="1000" alt="סיום התואר שלך. הגאווה שלי." loading="lazy" decoding="async"></span></div><figcaption><time>יוני 2026</time><p>סיום התואר שלך. הגאווה שלי.</p></figcaption></figure></div></div></div></div></section><div class="divider" aria-hidden="true"><i></i><svg class="ic red" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><i></i></div><section class="ch honey"><div class="petals" aria-hidden="true"><i style="left:99%;--d:2.2s;--t:14.0s;--s:15px"></i><i style="left:18%;--d:3.5s;--t:10.0s;--s:17px"></i><i style="left:28%;--d:10.5s;--t:9.7s;--s:17px"></i><i style="left:20%;--d:13.9s;--t:14.8s;--s:12px"></i><i style="left:90%;--d:6.0s;--t:12.6s;--s:15px"></i><i style="left:53%;--d:2.7s;--t:11.2s;--s:15px"></i><i style="left:2%;--d:4.7s;--t:12.2s;--s:10px"></i><i style="left:49%;--d:4.6s;--t:13.4s;--s:18px"></i><i style="left:8%;--d:1.6s;--t:15.4s;--s:13px"></i><i style="left:13%;--d:1.2s;--t:10.9s;--s:12px"></i><i style="left:34%;--d:10.6s;--t:14.7s;--s:14px"></i><i style="left:51%;--d:2.1s;--t:15.4s;--s:17px"></i><i style="left:89%;--d:4.6s;--t:11.0s;--s:12px"></i><i style="left:54%;--d:12.5s;--t:10.9s;--s:10px"></i><i style="left:81%;--d:1.2s;--t:10.8s;--s:13px"></i><i style="left:8%;--d:3.7s;--t:9.9s;--s:10px"></i><i style="left:43%;--d:13.9s;--t:11.9s;--s:14px"></i><i style="left:79%;--d:1.8s;--t:12.7s;--s:13px"></i><i style="left:14%;--d:13.6s;--t:10.8s;--s:12px"></i><i style="left:25%;--d:13.1s;--t:13.4s;--s:18px"></i><i style="left:97%;--d:2.9s;--t:12.1s;--s:12px"></i><i style="left:34%;--d:4.9s;--t:9.1s;--s:14px"></i></div><header class="chead"><span class="ghost" aria-hidden="true">2026</span><h2>ירח הדבש</h2><p>יפן ותאילנד</p><time>אוקטובר · נובמבר 2026</time></header><div class="hfeat"><figure class="card" style="--r:1.7deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/n8.jpg" width="343" height="512" alt="עושים את יפןןןןן" loading="lazy" decoding="async"></span></div><figcaption><span class="kick">Adir San Liron chan</span><p>עושים את יפןןןןן</p><p class="p2">התחלתה של אושיית הרשת שליייי</p></figcaption></figure></div><div class="cols"><div class="hm"><figure class="card" style="--r:1.2deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p20.jpg" width="667" height="1000" alt="שתמיד תתרגשי כמו ילדה לב שלי את" loading="lazy" decoding="async"></span></div><figcaption><span class="kick">נסיכה שלי</span><p>שתמיד תתרגשי כמו ילדה לב שלי את</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:-0.8deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p21.jpg" width="667" height="1000" alt="שלושה בתמונה אחת" loading="lazy" decoding="async"></span></div><figcaption><p>שלושה בתמונה אחת</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:1.7deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p30.jpg" width="562" height="1000" alt="המיקי למיני שלי" loading="lazy" decoding="async"></span></div><figcaption><p>המיקי למיני שלי</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:-1.1deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p23.jpg" width="750" height="1000" alt="חרשנווו את כל המקדשים ביפןןן" loading="lazy" decoding="async"></span></div><figcaption><p>חרשנווו את כל המקדשים ביפןןן</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:0.9deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p29.jpg" width="562" height="1000" alt="אהבת חיי" loading="lazy" decoding="async"></span></div><figcaption><span class="kick">אהבת חיי</span></figcaption></figure></div><div class="hm"><figure class="card" style="--r:-1.6deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p25.jpg" width="750" height="1000" alt="הכי יפה בכל גן" loading="lazy" decoding="async"></span></div><figcaption><p>הכי יפה בכל גן</p></figcaption></figure></div><div class="hm"><figure class="card g2" style="--r:1.2deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p26.jpg" width="462" height="1000" alt="גנים של יפן, ואת" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/p27.jpg" width="462" height="1000" alt="גנים של יפן, ואת" loading="lazy" decoding="async"></span></div><figcaption><p>גנים של יפן, ואת</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:-0.8deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p41.jpg" width="750" height="1000" alt="מביטים ביחד אל העתיד" loading="lazy" decoding="async"></span></div><figcaption><p>מביטים ביחד אל העתיד</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:1.7deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p39.jpg" width="750" height="1000" alt="אנחנו, בגרסת קריקטורה" loading="lazy" decoding="async"></span></div><figcaption><p>אנחנו, בגרסת קריקטורה</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:-1.1deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p22.jpg" width="750" height="1000" alt="שנזכה לעוד המון ראמן כמהין ביחדדד" loading="lazy" decoding="async"></span></div><figcaption><p>שנזכה לעוד המון ראמן כמהין ביחדדד</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:0.9deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p24.jpg" width="750" height="1000" alt="תודה שזרמת עם הרכישות הילדותיות שלי" loading="lazy" decoding="async"></span></div><figcaption><p>תודה שזרמת עם הרכישות הילדותיות שלי</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:-1.6deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/n4.jpg" width="562" height="1000" alt="מוזיאון נינטנדו, יפן" loading="lazy" decoding="async"></span></div><figcaption><p>מוזיאון נינטנדו, יפן</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:1.2deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/n5.jpg" width="461" height="1000" alt="דיסני Sea, יפן, עם הנבל של אלאדין" loading="lazy" decoding="async"></span></div><figcaption><p>דיסני Sea, יפן, עם הנבל של אלאדין</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:-0.8deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/n6.jpg" width="747" height="1000" alt="מחכה להזדקן איתך!" loading="lazy" decoding="async"></span></div><figcaption><p>מחכה להזדקן איתך!</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:1.7deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/n7.jpg" width="1000" height="563" alt="מרוב שיש לי מניות ביוניקלו הזמינו אותנו להתראיין 😂😂" loading="lazy" decoding="async"></span></div><figcaption><p>מרוב שיש לי מניות ביוניקלו הזמינו אותנו להתראיין 😂😂</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:-1.1deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/n10.jpg" width="562" height="1000" alt="" loading="lazy" decoding="async"></span></div><figcaption></figcaption></figure></div><div class="hm"><figure class="card" style="--r:0.9deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/n14.jpg" width="562" height="1000" alt="כיסא מסאז׳ אחרי מסע כומתההה - #כוסאמא_של_ארקיע 😂😂" loading="lazy" decoding="async"></span></div><figcaption><p>כיסא מסאז׳ אחרי מסע כומתההה - #כוסאמא_של_ארקיע 😂😂</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:-1.6deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/n9.jpg" width="747" height="1000" alt="" loading="lazy" decoding="async"></span></div><figcaption></figcaption></figure></div><div class="hm"><figure class="card" style="--r:1.2deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p38.jpg" width="750" height="1000" alt="כמה נשרפת על הילדים הקטנטנים האלה! מחכה כבר לילדים שלנוווו" loading="lazy" decoding="async"></span></div><figcaption><p>כמה נשרפת על הילדים הקטנטנים האלה! מחכה כבר לילדים שלנוווו</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:-0.8deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p45.jpg" width="750" height="1000" alt="הטירה של דיסנילנדדד ואנחנו מתרגשים כמו ילדים" loading="lazy" decoding="async"></span></div><figcaption><p>הטירה של דיסנילנדדד ואנחנו מתרגשים כמו ילדים</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:1.7deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p54.jpg" width="750" height="1000" alt="פתחנו באמצע דיסנילנד חצובה וכולם הסתכלוו 😂😂" loading="lazy" decoding="async"></span></div><figcaption><span class="kick">נסיכה שלי</span><p>פתחנו באמצע דיסנילנד חצובה וכולם הסתכלוו 😂😂</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:-1.1deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p40.jpg" width="750" height="1000" alt="רגע לפני שעקצו אותנו באלפייה, אבל את הכי יפה בנוף" loading="lazy" decoding="async"></span></div><figcaption><p>רגע לפני שעקצו אותנו באלפייה, אבל את הכי יפה בנוף</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:0.9deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p31.jpg" width="562" height="1000" alt="בדרך לתאילנד" loading="lazy" decoding="async"></span></div><figcaption><p>בדרך לתאילנד</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:-1.6deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/n3.jpg" width="562" height="1000" alt="שנמשיך לשרוף שומנים ביחד ♥♥" loading="lazy" decoding="async"></span></div><figcaption><p>שנמשיך לשרוף שומנים ביחד ♥♥</p></figcaption></figure></div><div class="hm"><figure class="card" style="--r:1.2deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p32.jpg" width="562" height="1000" alt="שקיעה בתאילנד" loading="lazy" decoding="async"></span></div><figcaption><p>שקיעה בתאילנד</p></figcaption></figure></div></div></section><div class="divider" aria-hidden="true"><i></i><svg class="ic red" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><i></i></div><section class="ch tl-ch"><header class="chead"><span class="ghost" aria-hidden="true">היום</span><h2>ואיפה אנחנו עכשיו</h2></header><div class="tl"><div class="seg"><div class="colr"><div class="m r" style="--o:0"><figure class="card" style="--r:-1.6deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/p28.jpg" width="750" height="1000" alt="מאוהב להסתכל עלייך מהצד מדליקה נרות שבת" loading="lazy" decoding="async"></span></div><figcaption><time>דצמבר 2026</time><span class="kick">לב שלי</span><p>מאוהב להסתכל עלייך מהצד מדליקה נרות שבת</p></figcaption></figure></div><div class="m r" style="--o:2"><figure class="card" style="--r:-0.8deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/n12.jpg" width="562" height="1000" alt="" loading="lazy" decoding="async"></span></div><figcaption></figcaption></figure></div><div class="m r" style="--o:4"><figure class="card" style="--r:-1.1deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/n13.jpg" width="750" height="1000" alt="" loading="lazy" decoding="async"></span></div><figcaption></figcaption></figure></div></div><div class="coll"><div class="m l" style="--o:1"><figure class="card g2" style="--r:1.2deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/n1.jpg" width="562" height="1000" alt="קונדיטורית שלי אחת ויחידה!!! ♥♥ 🤤🤤" loading="lazy" decoding="async"></span><span class="ph"><img class="zoom" src="img/n2.jpg" width="750" height="1000" alt="קונדיטורית שלי אחת ויחידה!!! ♥♥ 🤤🤤" loading="lazy" decoding="async"></span></div><figcaption><time>דצמבר 2026</time><p>קונדיטורית שלי אחת ויחידה!!! ♥♥ 🤤🤤</p></figcaption></figure></div><div class="m l" style="--o:3"><figure class="card" style="--r:1.7deg"><i class="tape"></i><div class="phs"><span class="ph"><img class="zoom" src="img/n11.jpg" width="562" height="1000" alt="" loading="lazy" decoding="async"></span></div><figcaption></figcaption></figure></div></div></div></div></section>
+</main>
+
+<section class="finale" id="finale">
+  <canvas class="cv" id="cv-fin" aria-hidden="true"></canvas>
+  <div class="when">19.12.2026</div>
+  <h2>יום הולדת שמח, אהבת חיי</h2>
+  <div class="heart-hero" id="hh">
+    <svg viewBox="-14 -14 228 208" aria-hidden="true">
+      <defs>
+        <radialGradient id="hg" cx=".3" cy=".22" r=".95"><stop offset="0" stop-color="#ff8a9e"/><stop offset=".32" stop-color="#e5193c"/><stop offset=".72" stop-color="#9a0d28"/><stop offset="1" stop-color="#52061a"/></radialGradient>
+        <radialGradient id="hs" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="hr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd0da" stop-opacity=".9"/><stop offset=".5" stop-color="#ff7d94" stop-opacity=".1"/><stop offset="1" stop-color="#ffd0da" stop-opacity=".5"/></linearGradient>
+        <clipPath id="hc"><path d="M100 172C40 128 6 92 6 56 6 26 30 6 58 6 78 6 92 16 100 32 108 16 122 6 142 6 170 6 194 26 194 56 194 92 160 128 100 172Z"/></clipPath>
+      </defs>
+      <path d="M100 172C40 128 6 92 6 56 6 26 30 6 58 6 78 6 92 16 100 32 108 16 122 6 142 6 170 6 194 26 194 56 194 92 160 128 100 172Z" fill="url(#hg)"/>
+      <g clip-path="url(#hc)">
+        <ellipse cx="58" cy="38" rx="40" ry="22" fill="url(#hs)" transform="rotate(-28 58 38)"/>
+        <ellipse cx="150" cy="150" rx="70" ry="46" fill="#3a0412" opacity=".32" transform="rotate(-35 150 150)"/>
+        <path d="M100 172C40 128 6 92 6 56 6 26 30 6 58 6 78 6 92 16 100 32 108 16 122 6 142 6 170 6 194 26 194 56 194 92 160 128 100 172Z" fill="none" stroke="url(#hr)" stroke-width="5"/>
+      </g>
+      <ellipse cx="46" cy="30" rx="9" ry="4.5" fill="#fff" opacity=".85" transform="rotate(-32 46 30)"/>
+    </svg>
+    <div class="num" aria-label="28">28</div>
+  </div>
+
+  <div class="lsec" id="letter">
+    <div class="lt">יש לי עוד משהו, אחרון, רק בשבילך</div>
+    <div class="env-stage" id="stage">
+      <button class="env" id="env" type="button" aria-label="לשבור את החותמת ולפתוח את המכתב">
+        <span class="env-back"></span>
+        <span class="peek"><svg class="crown" viewBox="22 24 56 44" aria-hidden="true"><use href="#cr"/></svg></span>
+        <span class="fw"><span class="env-front"></span></span>
+        <span class="flw"><span class="flap"></span></span>
+        <span class="seal"><svg viewBox="0 0 100 100" aria-hidden="true" class="sealsvg"><defs>
+<radialGradient id="wax" cx=".34" cy=".28" r=".95"><stop offset="0" stop-color="#f0627a"/><stop offset=".5" stop-color="#b8182f"/><stop offset="1" stop-color="#5f0919"/></radialGradient>
+<radialGradient id="waxh" cx=".3" cy=".2" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<path d="M97.31 50.00 L97.68 52.14 L97.39 54.27 L96.46 56.29 L95.06 58.18 L93.50 59.93 L92.09 61.62 L91.06 63.34 L90.49 65.19 L90.25 67.20 L90.11 69.32 L89.78 71.41 L89.02 73.31 L87.73 74.90 L85.98 76.14 L83.94 77.07 L81.86 77.83 L79.92 78.61 L78.25 79.54 L76.82 80.70 L75.56 82.05 L74.34 83.50 L73.06 84.93 L71.68 86.28 L70.22 87.57 L68.72 88.88 L67.24 90.33 L65.75 91.96 L64.21 93.75 L62.56 95.50 L60.72 96.97 L58.69 97.88 L56.51 98.03 L54.27 97.42 L52.07 96.20 L50.00 94.68 L48.06 93.24 L46.21 92.16 L44.37 91.60 L42.47 91.51 L40.49 91.68 L38.46 91.82 L36.46 91.67 L34.58 91.09 L32.87 90.08 L31.33 88.77 L29.89 87.38 L28.45 86.07 L26.93 84.94 L25.31 83.99 L23.60 83.10 L21.90 82.16 L20.28 81.08 L18.79 79.84 L17.38 78.50 L15.94 77.16 L14.35 75.90 L12.53 74.74 L10.49 73.61 L8.39 72.39 L6.50 70.95 L5.10 69.19 L4.43 67.10 L4.56 64.77 L5.36 62.32 L6.57 59.91 L7.81 57.66 L8.76 55.59 L9.21 53.67 L9.15 51.83 L8.72 50.00 L8.17 48.12 L7.75 46.20 L7.64 44.26 L7.84 42.35 L8.28 40.48 L8.80 38.63 L9.27 36.77 L9.63 34.85 L9.93 32.87 L10.30 30.88 L10.88 28.95 L11.76 27.15 L12.92 25.53 L14.26 24.03 L15.60 22.57 L16.79 20.99 L17.76 19.18 L18.56 17.12 L19.35 14.92 L20.33 12.79 L21.67 11.01 L23.48 9.82 L25.70 9.34 L28.21 9.51 L30.80 10.13 L33.28 10.88 L35.53 11.45 L37.53 11.61 L39.32 11.30 L41.01 10.60 L42.69 9.72 L44.43 8.85 L46.23 8.14 L48.10 7.64 L50.00 7.27 L51.93 6.92 L53.91 6.50 L55.96 6.01 L58.07 5.56 L60.20 5.31 L62.30 5.45 L64.27 6.08 L66.07 7.17 L67.71 8.57 L69.25 10.02 L70.83 11.29 L72.56 12.24 L74.51 12.86 L76.65 13.32 L78.84 13.84 L80.85 14.69 L82.48 16.03 L83.57 17.90 L84.13 20.18 L84.28 22.66 L84.25 25.12 L84.30 27.36 L84.63 29.31 L85.32 30.99 L86.32 32.51 L87.50 33.97 L88.69 35.48 L89.80 37.07 L90.81 38.74 L91.78 40.46 L92.82 42.23 L93.98 44.04 L95.23 45.93 L96.42 47.92Z" fill="url(#wax)"/><path d="M97.31 50.00 L97.68 52.14 L97.39 54.27 L96.46 56.29 L95.06 58.18 L93.50 59.93 L92.09 61.62 L91.06 63.34 L90.49 65.19 L90.25 67.20 L90.11 69.32 L89.78 71.41 L89.02 73.31 L87.73 74.90 L85.98 76.14 L83.94 77.07 L81.86 77.83 L79.92 78.61 L78.25 79.54 L76.82 80.70 L75.56 82.05 L74.34 83.50 L73.06 84.93 L71.68 86.28 L70.22 87.57 L68.72 88.88 L67.24 90.33 L65.75 91.96 L64.21 93.75 L62.56 95.50 L60.72 96.97 L58.69 97.88 L56.51 98.03 L54.27 97.42 L52.07 96.20 L50.00 94.68 L48.06 93.24 L46.21 92.16 L44.37 91.60 L42.47 91.51 L40.49 91.68 L38.46 91.82 L36.46 91.67 L34.58 91.09 L32.87 90.08 L31.33 88.77 L29.89 87.38 L28.45 86.07 L26.93 84.94 L25.31 83.99 L23.60 83.10 L21.90 82.16 L20.28 81.08 L18.79 79.84 L17.38 78.50 L15.94 77.16 L14.35 75.90 L12.53 74.74 L10.49 73.61 L8.39 72.39 L6.50 70.95 L5.10 69.19 L4.43 67.10 L4.56 64.77 L5.36 62.32 L6.57 59.91 L7.81 57.66 L8.76 55.59 L9.21 53.67 L9.15 51.83 L8.72 50.00 L8.17 48.12 L7.75 46.20 L7.64 44.26 L7.84 42.35 L8.28 40.48 L8.80 38.63 L9.27 36.77 L9.63 34.85 L9.93 32.87 L10.30 30.88 L10.88 28.95 L11.76 27.15 L12.92 25.53 L14.26 24.03 L15.60 22.57 L16.79 20.99 L17.76 19.18 L18.56 17.12 L19.35 14.92 L20.33 12.79 L21.67 11.01 L23.48 9.82 L25.70 9.34 L28.21 9.51 L30.80 10.13 L33.28 10.88 L35.53 11.45 L37.53 11.61 L39.32 11.30 L41.01 10.60 L42.69 9.72 L44.43 8.85 L46.23 8.14 L48.10 7.64 L50.00 7.27 L51.93 6.92 L53.91 6.50 L55.96 6.01 L58.07 5.56 L60.20 5.31 L62.30 5.45 L64.27 6.08 L66.07 7.17 L67.71 8.57 L69.25 10.02 L70.83 11.29 L72.56 12.24 L74.51 12.86 L76.65 13.32 L78.84 13.84 L80.85 14.69 L82.48 16.03 L83.57 17.90 L84.13 20.18 L84.28 22.66 L84.25 25.12 L84.30 27.36 L84.63 29.31 L85.32 30.99 L86.32 32.51 L87.50 33.97 L88.69 35.48 L89.80 37.07 L90.81 38.74 L91.78 40.46 L92.82 42.23 L93.98 44.04 L95.23 45.93 L96.42 47.92Z" fill="url(#waxh)"/>
+<circle cx="50" cy="50" r="35" fill="none" stroke="#560717" stroke-width="2.6"/>
+<circle cx="50" cy="50" r="35" fill="none" stroke="#f59aab" stroke-opacity=".6" stroke-width="1" transform="translate(.9 .9)"/>
+<g fill="#f59aab" opacity=".75" transform="translate(.9 .9)"><path d="M31 56 L33 38 L42 47 L50 32 L58 47 L67 38 L69 56 Z"/><rect x="31" y="57" width="38" height="5" rx="1.2"/><circle cx="33" cy="36" r="2"/><circle cx="50" cy="30" r="2"/><circle cx="67" cy="36" r="2"/><path d="M50 78 C44 73 40 70 40 66.5 C40 64 42 62.5 44 62.5 C46.5 62.5 48.5 64 50 66 C51.5 64 53.5 62.5 56 62.5 C58 62.5 60 64 60 66.5 C60 70 56 73 50 78Z"/></g>
+<g fill="#7d0f24"><path d="M31 56 L33 38 L42 47 L50 32 L58 47 L67 38 L69 56 Z"/><rect x="31" y="57" width="38" height="5" rx="1.2"/><circle cx="33" cy="36" r="2"/><circle cx="50" cy="30" r="2"/><circle cx="67" cy="36" r="2"/><path d="M50 78 C44 73 40 70 40 66.5 C40 64 42 62.5 44 62.5 C46.5 62.5 48.5 64 50 66 C51.5 64 53.5 62.5 56 62.5 C58 62.5 60 64 60 66.5 C60 70 56 73 50 78Z"/>
+<text x="31" y="78" font-family="Bellefair,serif" font-size="11" text-anchor="middle">A</text><text x="69" y="78" font-family="Bellefair,serif" font-size="11" text-anchor="middle">L</text></g></svg></span>
+      </button>
+      <div class="env-hint" id="hint">לחצי על החותמת</div>
+    </div>
+    <article class="paper" id="paper" aria-label="המכתב"><div class="crest"><svg viewBox="22 24 56 44" aria-hidden="true" class="crown"><defs><linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".5" stop-color="#e0ad55"/><stop offset="1" stop-color="#9a6a22"/></linearGradient></defs><g fill="url(#gc)"><path d="M31 56 L33 38 L42 47 L50 32 L58 47 L67 38 L69 56 Z"/><rect x="31" y="57" width="38" height="5" rx="1.2"/><circle cx="33" cy="36" r="2.4"/><circle cx="50" cy="30" r="2.4"/><circle cx="67" cy="36" r="2.4"/></g></svg></div><h3 class="salute">לב שלי, אהבת חיי, אשתי !!!</h3><div class="rule"><i></i><svg class="ic red" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><i></i></div><p>זה היום הולדת הראשון שלנו ביחד כבעל ואישה, זה היום הולדת הראשון שלנו ביחד שאת אשתי ! כמה שזכיתי בך אהבת חיי, כל יום התפללתי וממשיך להתפלל עלייך, על הקשר המדהים שיש לנו, על האישה שאת, על האמא שתהיי ועל האור שאת מכניסה לנו לבית!</p><p>אהבת חיי שלי, תודה על שנה מלאה באינספור חוויות ביחד, הגשמת חלומות, התחתנו, טסנו למזרח !!! עשינו טיולים שאנשים חולמים ומגשימים אותם בפנסיה ואנחנו בזכות העבודה הקשה שלך, בזכות הקב״ה - זכינו לחוות ירח דבש בצורה הכי טובה שיש, לא הייתי משנה רגע בירח דבש הזה לב שלי אחת, אושר שלי, איך תכננת את החתונה והירח דבש שלנו בצורה הכי מושלמת שאפשר !!! שמת לב לפרטים הכי קטנים וכמה היה לך חשוב שהכל יהיה מושלם! לב שלי אחת, מודה לקב״ה כל יום שזיכה אותי באישה כמוך, טובת לב, לב שכולו זהב, שרוצה לתרום, לתת, לפנק, להשקיע, גם כשלפעמים אנחנו קצרים בכסף את תמיד תרצי לפנק את כולם! אני יודע כמה ענק הלב שלך, וכמה זכיתי באישה טובת לב כמוך !</p><p>שרופי שלי, תודה שאת דואגת לי 24/7 - כמו ילד לפעמים 😂, תודה שאת דואגת לי לאוכל כל הזמן, האוכל הכי טעים בעולם זה האוכל שלך ! תודה על הבישולים והריחות שאת ממלאת את הבית שלנו בהם, תודה שחשוב לך שאני אקח איתי אוכל לעבודה גם אם זה אומר שעברת יום קרבות ואת נשארת לטגן חזה עוף ב- 1 בלילה ואם זה לא קרה ובטעות קניתי אוכל בעבודה את מגיבה לזה כאילו שלחת אותי לעזה רעב 😂</p><p>לב שלי, תודה על האור שאת מכניסה לבית שלנו, את האוויר שלי, את הדבר הכי טוב שקרה בחיים שלי, אחרי יום ארוך בעבודה, באימונים, או כל דבר כזה או אחר, את השקט, את הפינה החמה והטובה שלי בסוף היום, לשים את הראש עלייך, לעשות איזה בינג׳ על סדרה, לאכול, לצחוק, לשמוח ביחד, זה הדברים שנותנים לי אנרגיה בחיים האלה, תודה שאת סובלת את השטויות שלי, תודה שלפעמים אני עושה לך עצבים אבל את אף פעם לא בורחת ממני ומהבלתיות שלי</p><p>תודה שאת מכילה אותי ומלמדת אותי כמה הביחד חשוב ולפעמים חשוב לעשות סטופ ולהנות ממנו כי אני הרבה פעמים מפספס את זה, תודה שאת מעירה אותי ומרימה אותי כשאני נופל, הרבה מאוד פעמים השנה הרגשתי שנפלתי, אם זה בחיפוש עבודה שלא הלך, במצב כלכלי לא תמיד מזהיר, אבל את תמיד שם, מרגיעה, תומכת, יודעת לעודד אותי ונותנת לי את הגב הכי חזק בעולם, תודה שאת הביטחון שלי בחיים האלה והדבר הכי בטוח שיש לי !</p><p>לב שלי, מחכה שתהיי אמא של הילדים שלנו, הגשמנו כל כך הרבה דברים ביחד וללא ספק זה החלום הכי גדול שלי, בע״ה שבקרוב נזכה לתואר אבא ואמא, שנזכה לבנות בית בישראל ולהקים משפחה לתפארת, אני תמיד מסתכל עלייך מהצד שאת עם ילדים ותינוקות מסביבך ומחייך כי אני רק חושב על איזה אמא מושלמת את תהיי, כמה תשימי את הלב שלך בשבילם וכמה את רוצה ותהיי הכי טובה בעולם ! לב שלי, אני לא יודע מה עשיתי טוב בחיים האלה שקיבלתי אותך, הרבה מאוד פעמים אני מסתכל עלייך, ישנה או ערה וחושב לעצמי איך מכולם אני, אדיר ממשעול האתרוג עם המכנסי פדלפון זכה באישה המושלמת בתבל מגיל 16 !!!  איך מהרגע הראשון הרגשנו כל כך טבעי אחד עם השנייה ואיך זה רק הלך והתעצם, מטורף איך תמיד אמרו לי ״זה טוב לפעמים להיות בנפרד, זה מייצר געגוע״ ואני צוחק, כי אני מתגעגע אלייך בכל רגע, גם כשאת פה, לידי, אני מתגעגע אלייך.</p><p>כשטסת עם שייה ליוון הבנתי כמה את מאירה לנו את הבית ואת החיים שלי, אני זוכר שהרגשתי ריקנות בצורה בלתי נגמרת, מחנה את הרכב אחרי יום עבודה ויודע שאת לא בבית לחכות לי, זה מטורף כמה הידיעה שאת לא שם עשתה לי תחושת ריקנות מטורפת.</p><p>לב שלי, תודה שאת שמה אותי מקום ראשון כל החיים האלה, מאחל לעצמי שתמיד תרגישי שאני ראוי לך, שאני שם אותך מקום ראשון, שאת שמחה ומאושרת בזוגיות שלנו, מאחל לך שתמשיכי לכבוש כל מטרה שאת מציבה לעצמך, מאחל לך להיות לי בריאה עד 120 ויותר, את האישה הכי טובה בעולם והאושר של חיי, לב שלי אחת, אני מאחל לך שהקב״ה יעניק לך שפע בכמויות כמו הלב שלך, פרנסה טובה, שמחה, אושר, שתמיד תצחקי והדמעות יהיו לך רק מהתרגשות, שרופי שלי אחת, את תמיד הופכת אותי לגרסה טובה יותר של עצמי, כבר 11 שנה שאני משתפר בזכותך, אני לעולם לא עומד במקום, וכל אחד מאיתנו מתפתח בתחומו ביחד, תודה שאנחנו לפעמים גם מודל השראה לזוגיות לאנשים מסוימים, תודה על כל מה שאת מביאה איתך לעולם הזה לב שלי, אמן שהקב״ה ישלח לך את תחושת השליחות והייעוד, שתגיעי להבנה מה עושה לך טוב ומה המסלול שלך, אני מאחורייך איפה שלא תלכי, תמיד אחכה לך בבית ותמיד אהיה שם לצידך לכל דבר בחיים האלה, אני מאחל לך שתמשיכי להכין לי את האוכל הכי טעים בעולם, מפסטה ושניצל ועד ארוחות גורמה, תודה על הצחוק שלך שמרחיב לי את הלב כל פעם מחדש, תודה על לשמוע שירים איתך באוטו בפול ווליום שלפעמים זה יותר טוב מהאירוע עצמו אליו הלכנו, מאחל לך לב שלי, שתמיד תרגישי סיפוק, שתמיד תרגישי אהובה, שמחה, מאושרת ושאת נמצאת במקום טוב בחיים שלך לנצח</p><p>מחכה לילדים איתך ומחכה שנמשיך להזדקן ביחד, לב שלי את! האישה הכי מושלמת שהעולם יכל לשלוח לי</p><p class="sign">מזל טוב אושר שלי, שלנצח נחגוג ביחד, אוהב אותך מכאן ועד האינסוף ובחזרה כפול אינסוף - תמיד בשבילך, בעלך, אדירי שלך <span class="h3"><svg class="ic red" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><svg class="ic red" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><svg class="ic red" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg></span></p></article>
+  </div>
+
+  <p class="closing">לעוד אינספור ימי הולדת ורגעים מושלמים ביחד, אוהב אותך אהבת חיי !!!</p>
+  <div class="hearts-row" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.4 3 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5 21 5 22.8 8.4 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg></div>
+</section>
+
+<div id="lb" role="dialog" aria-label="תמונה מוגדלת"><img alt=""></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="pet" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#ff5a74"/><stop offset=".6" stop-color="#b3112f"/><stop offset="1" stop-color="#6a0618"/></radialGradient><symbol id="petal" viewBox="0 0 40 48"><path d="M20 2C34 8 40 26 20 46C0 26 6 8 20 2Z" fill="url(#pet)"/><path d="M20 6C22 18 22 30 20 42" stroke="#ff9aa9" stroke-opacity=".35" fill="none"/></symbol><linearGradient id="gc2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".5" stop-color="#e0ad55"/><stop offset="1" stop-color="#9a6a22"/></linearGradient>
+<g id="cr" fill="url(#gc2)"><path d="M31 56 L33 38 L42 47 L50 32 L58 47 L67 38 L69 56 Z"/><rect x="31" y="57" width="38" height="5" rx="1.2"/><circle cx="33" cy="36" r="2.4"/><circle cx="50" cy="30" r="2.4"/><circle cx="67" cy="36" r="2.4"/></g></defs></svg>
+
+<script>
+(function(){
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var song=document.getElementById('song'),gate=document.getElementById('gate'),snd=document.getElementById('snd'),
+      open=document.getElementById('open'),lb=document.getElementById('lb'),lbi=lb.querySelector('img');
+
+  /* ---------- glossy hearts ---------- */
+  var HP='M100 172C40 128 6 92 6 56 6 26 30 6 58 6 78 6 92 16 100 32 108 16 122 6 142 6 170 6 194 26 194 56 194 92 160 128 100 172Z';
+  var SPR=[];
+  function sprite(c){
+    var cv=document.createElement('canvas');cv.width=256;cv.height=236;var x=cv.getContext('2d');
+    var p=new Path2D(HP);x.save();x.translate(8,8);x.scale(1.2,1.2);
+    x.shadowColor=c.glow;x.shadowBlur=22;
+    var g=x.createLinearGradient(20,0,180,180);g.addColorStop(0,c.a);g.addColorStop(.45,c.b);g.addColorStop(1,c.c);
+    x.fillStyle=g;x.fill(p);x.shadowBlur=0;x.clip(p);
+    var h=x.createRadialGradient(62,40,2,62,40,70);h.addColorStop(0,'rgba(255,255,255,.8)');h.addColorStop(1,'rgba(255,255,255,0)');
+    x.fillStyle=h;x.fillRect(0,0,200,180);
+    var d=x.createRadialGradient(150,150,10,150,150,120);d.addColorStop(0,'rgba(40,0,12,.55)');d.addColorStop(1,'rgba(40,0,12,0)');
+    x.fillStyle=d;x.fillRect(0,0,200,180);
+    x.lineWidth=5;x.strokeStyle='rgba(255,215,222,.45)';x.stroke(p);
+    x.restore();
+    x.save();x.translate(8+46*1.2,8+30*1.2);x.rotate(-.55);x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.ellipse(0,0,11*1.2,5.2*1.2,0,0,6.3);x.fill();x.restore();
+    return cv;
+  }
+  function initSprites(){
+    if(SPR.length)return;
+    [{a:'#ff7d92',b:'#e0152f',c:'#7a0a1f',glow:'rgba(255,30,70,.6)'},
+     {a:'#ff5c78',b:'#c10f2c',c:'#5c0616',glow:'rgba(255,30,70,.5)'},
+     {a:'#ffc7d1',b:'#f0728b',c:'#972a46',glow:'rgba(255,120,150,.5)'},
+     {a:'#fff0bd',b:'#e5b45c',c:'#8d6119',glow:'rgba(255,210,120,.55)'}].forEach(function(c){SPR.push(sprite(c))});
+  }
+  function pick(){var r=Math.random();return r<.5?0:r<.75?1:r<.92?2:3}
+  function Field(canvas,o){
+    initSprites();
+    var ctx=canvas.getContext('2d'),W=0,H=0,dpr=1,ps=[],bok=[],run=false,raf=0,last=0,t=0;
+    function size(){var r=canvas.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}
+    function mk(i,init){
+      var d=.3+Math.random()*.7,s=o.min+(o.max-o.min)*Math.pow(d,1.5);
+      return {x:Math.random()*W,y:init?Math.random()*(H+s):H+s*.6,s:s,v:(o.v||14)*(.5+d*1.1),d:d,a:o.alpha*(.35+.65*d),sw:10+Math.random()*34,f:.25+Math.random()*.6,ph:Math.random()*6.3,r:(Math.random()-.5)*.6,sp:pick(),x0:0};
+    }
+    function build(){ps=[];for(var i=0;i<o.n;i++){var p=mk(i,true);p.x0=p.x;ps.push(p)}ps.sort(function(a,b){return a.d-b.d});
+      bok=[];for(var j=0;j<(o.bokeh||0);j++)bok.push({x:Math.random()*W,y:Math.random()*H,r:30+Math.random()*90,ph:Math.random()*6.3,a:.05+Math.random()*.08})}
+    function draw(dt){
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+      for(var j=0;j<bok.length;j++){var b=bok[j];var g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,b.r);var al=b.a*(.6+.4*Math.sin(t*.6+b.ph));g.addColorStop(0,'rgba(255,210,140,'+al+')');g.addColorStop(1,'rgba(255,210,140,0)');ctx.fillStyle=g;ctx.fillRect(b.x-b.r,b.y-b.r,b.r*2,b.r*2)}
+      for(var i=0;i<ps.length;i++){
+        var p=ps[i];
+        if(dt){p.y-=p.v*dt;if(p.y<-p.s){var n=mk(i,false);n.d=p.d;p.x0=Math.random()*W;p.y=H+p.s*.6;p.sp=pick()}}
+        var x=p.x0+Math.sin(t*p.f+p.ph)*p.sw,rot=p.r+Math.sin(t*p.f*1.3+p.ph)*.18,sc=1+.04*Math.sin(t*2.2+p.ph);
+        ctx.globalAlpha=p.a;ctx.save();ctx.translate(x,p.y);ctx.rotate(rot);ctx.scale(sc,sc);
+        var w=p.s,h=p.s*236/256;ctx.drawImage(SPR[p.sp],-w/2,-h/2,w,h);ctx.restore();
+      }
+      ctx.globalAlpha=1;
+    }
+    function frame(n){if(!run)return;var dt=Math.min(.05,(n-last)/1000||0);last=n;t+=dt;draw(dt);raf=requestAnimationFrame(frame)}
+    function start(){if(run||reduce)return;run=true;last=performance.now();raf=requestAnimationFrame(frame)}
+    function stop(){run=false;cancelAnimationFrame(raf)}
+    function init(){size();for(var i=0;i<ps.length;i++)ps[i].x0=Math.min(ps[i].x0,W);build();for(var k=0;k<ps.length;k++)ps[k].x0=ps[k].x;draw(0)}
+    init();
+    var to;window.addEventListener('resize',function(){clearTimeout(to);to=setTimeout(function(){size();build();for(var k=0;k<ps.length;k++)ps[k].x0=ps[k].x;draw(0)},200)});
+    if('IntersectionObserver' in window){new IntersectionObserver(function(es){es[0].isIntersecting?start():stop()},{threshold:0}).observe(canvas.parentNode)}else start();
+    return {start:start,stop:stop};
+  }
+  var small=window.innerWidth<560;
+  var cvp=document.getElementById('cv-prop');if(cvp)Field(cvp,{n:small?9:16,min:30,max:small?90:130,alpha:.5,bokeh:7,v:12});
+  Field(document.getElementById('cv-gate'),{n:small?11:18,min:56,max:small?150:210,alpha:.9,bokeh:6,v:16});
+  Field(document.getElementById('cv-hero'),{n:small?7:12,min:36,max:small?110:150,alpha:.5,bokeh:3,v:10});
+  Field(document.getElementById('cv-fin'),{n:small?15:28,min:46,max:small?190:260,alpha:.92,bokeh:8,v:20});
+
+  /* ---------- burst fx ---------- */
+  var fx=document.getElementById('fx'),fctx=fx.getContext('2d'),fp=[],fr=0,fl=0,fdpr=1;
+  function fsize(){fdpr=Math.min(window.devicePixelRatio||1,2);fx.width=Math.round(innerWidth*fdpr);fx.height=Math.round(innerHeight*fdpr)}
+  fsize();window.addEventListener('resize',fsize);
+  function burst(x,y,n){
+    if(reduce)return;initSprites();
+    for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,sp=260+Math.random()*620;
+      fp.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-300,s:(i%5===0)?10+Math.random()*10:26+Math.random()*44,sp:(i%5===0)?3:pick(),rot:Math.random()*6,vr:(Math.random()-.5)*6,life:0,max:2.2+Math.random()*1.2,spark:i%5===0})}
+    if(!fr){fl=performance.now();fr=requestAnimationFrame(fstep)}
+  }
+  function fstep(n){
+    var dt=Math.min(.05,(n-fl)/1000);fl=n;
+    fctx.setTransform(fdpr,0,0,fdpr,0,0);fctx.clearRect(0,0,innerWidth,innerHeight);
+    for(var i=fp.length-1;i>=0;i--){var p=fp[i];p.life+=dt;if(p.life>p.max||p.y>innerHeight+80){fp.splice(i,1);continue}
+      p.vy+=900*dt;p.vx*=1-1.1*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+      var al=Math.min(1,(p.max-p.life)/.7);fctx.globalAlpha=Math.max(0,al);fctx.save();fctx.translate(p.x,p.y);fctx.rotate(p.rot);
+      if(p.spark){fctx.fillStyle='#ffe9a8';fctx.beginPath();fctx.arc(0,0,p.s/3,0,6.3);fctx.fill()}
+      else{var h=p.s*236/256;fctx.drawImage(SPR[p.sp],-p.s/2,-h/2,p.s,h)}
+      fctx.restore()}
+    fctx.globalAlpha=1;
+    if(fp.length)fr=requestAnimationFrame(fstep);else{fr=0;fctx.clearRect(0,0,innerWidth,innerHeight)}
+  }
+
+  /* ---------- gate / music ---------- */
+  var on=false,list=['song1b.mp3','song2.mp3','song3.mp3'],cur=0;
+  song.addEventListener('ended',function(){cur=(cur+1)%list.length;song.src=list[cur];var pr=song.play();if(pr&&pr.catch)pr.catch(function(){})});
+  if(list.length>1&&'MediaSession' in window){}
+  function fade(to,ms){var from=song.volume,t0=performance.now();(function s(n){var p=Math.min(1,(n-t0)/ms);try{song.volume=from+(to-from)*p}catch(e){}if(p<1)requestAnimationFrame(s)})(t0)}
+  function start(e){
+    try{song.volume=0;var pr=song.play();if(pr&&pr.catch)pr.catch(function(){});on=true;fade(.85,2500)}catch(x){}
+    var r=open.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,34);
+    gate.classList.add('gone');document.body.classList.remove('locked');snd.classList.add('show');
+    window.scrollTo(0,0);countUp();
+  }
+  open.addEventListener('click',start);
+  snd.addEventListener('click',function(){try{if(song.paused){song.play();snd.classList.remove('muted')}else{song.pause();snd.classList.add('muted')}}catch(e){}});
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&!song.paused){song.pause();song.dataset.auto='1'}else if(!document.hidden&&song.dataset.auto==='1'){song.dataset.auto='';song.play().catch(function(){})}});
+
+  /* days together */
+  var from=new Date(2015,11,29),now=new Date();
+  var total=Math.max(0,Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-from)/864e5));
+  var el=document.getElementById('days');el.textContent=total.toLocaleString('en-US');
+  function countUp(){var t0=performance.now(),d=2600;(function s(n){var p=Math.min(1,(n-t0)/d),e=1-Math.pow(1-p,3);el.textContent=Math.round(total*e).toLocaleString('en-US');if(p<1)requestAnimationFrame(s)})(t0)}
+
+  /* reveal on scroll */
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:.05});
+    document.querySelectorAll('.m,.hm').forEach(function(n){io.observe(n)});
+    var hh=document.getElementById('hh'),shown=false;
+    new IntersectionObserver(function(es){if(es[0].isIntersecting&&!shown){shown=true;var r=hh.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,46)}},{threshold:.5}).observe(hh);
+  }
+
+  /* progress */
+  var prog=document.getElementById('prog'),tick=false;
+  function upd(){tick=false;var h=document.documentElement.scrollHeight-innerHeight;prog.style.transform='scaleX('+(h>0?Math.min(1,scrollY/h):0)+')'}
+  window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});
+
+  /* envelope */
+  var env=document.getElementById('env'),stage=document.getElementById('stage'),paper=document.getElementById('paper'),hint=document.getElementById('hint'),opened=false;
+  function showPaper(){
+    stage.classList.add('done');paper.classList.add('show');
+    setTimeout(function(){try{paper.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}catch(e){}},350);
+  }
+  env.addEventListener('click',function(){
+    if(opened)return;opened=true;env.classList.add('open');hint.classList.add('gone');
+    var s=env.querySelector('.seal').getBoundingClientRect();burst(s.left+s.width/2,s.top+s.height/2,60);
+    setTimeout(function(){var s2=env.getBoundingClientRect();burst(s2.left+s2.width/2,s2.top,36)},1400);
+    setTimeout(showPaper,reduce?100:3400);
+  });
+
+  /* lightbox */
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('img.zoom');
+    if(t){lbi.src=t.src;lbi.alt=t.alt;lb.classList.add('show');return}
+    if(lb.classList.contains('show')){lb.classList.remove('show')}
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.classList.remove('show')});
+})();
+</script>
+</body>
+</html>
