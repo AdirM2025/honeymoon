@@ -342,7 +342,7 @@ figcaption .p2{margin-top:6px;font-family:var(--hand);font-size:22px;color:var(-
 </div>
 
 <button id="snd" type="button" aria-label="השתקה או הפעלה של המוזיקה"><span class="bars"><i></i><i></i><i></i></span></button>
-<audio id="song" src="song1b.mp3" preload="auto"></audio>
+<audio id="song" src="song2.mp3" loop preload="auto"></audio>
 
 <header class="hero">
   <canvas class="cv" id="cv-hero" aria-hidden="true"></canvas>
@@ -532,18 +532,25 @@ figcaption .p2{margin-top:6px;font-family:var(--hand);font-size:22px;color:var(-
   }
 
   /* ---------- gate / music ---------- */
-  var on=false,list=['song1b.mp3','song2.mp3','song3.mp3'],cur=0;
-  song.addEventListener('ended',function(){cur=(cur+1)%list.length;song.src=list[cur];var pr=song.play();if(pr&&pr.catch)pr.catch(function(){})});
-  if(list.length>1&&'MediaSession' in window){}
+  var on=false,switched=false,userPaused=false;
   function fade(to,ms){var from=song.volume,t0=performance.now();(function s(n){var p=Math.min(1,(n-t0)/ms);try{song.volume=from+(to-from)*p}catch(e){}if(p<1)requestAnimationFrame(s)})(t0)}
   function start(e){
     try{song.volume=0;var pr=song.play();if(pr&&pr.catch)pr.catch(function(){});on=true;fade(.85,2500)}catch(x){}
     var r=open.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,34);
     gate.classList.add('gone');document.body.classList.remove('locked');snd.classList.add('show');
-    window.scrollTo(0,0);countUp();
+    window.scrollTo(0,0);countUp();try{fetch('song1b.mp3').catch(function(){})}catch(e){}
   }
   open.addEventListener('click',start);
-  snd.addEventListener('click',function(){try{if(song.paused){song.play();snd.classList.remove('muted')}else{song.pause();snd.classList.add('muted')}}catch(e){}});
+  snd.addEventListener('click',function(){try{if(song.paused){userPaused=false;song.play();snd.classList.remove('muted')}else{userPaused=true;song.pause();snd.classList.add('muted')}}catch(e){}});
+  function switchSong(){
+    if(switched)return;switched=true;
+    var go=function(){song.loop=true;song.src='song1b.mp3';try{song.volume=0}catch(e){}
+      if(!userPaused&&on){var pr=song.play();if(pr&&pr.catch)pr.catch(function(){});fade(.85,2500)}};
+    if(!on||userPaused||song.paused){go();return}
+    fade(0,1400);setTimeout(go,1450);
+  }
+  var pEl=document.querySelector('.proposal');
+  if(pEl&&'IntersectionObserver' in window){new IntersectionObserver(function(es){if(es[0].isIntersecting)switchSong()},{threshold:.25}).observe(pEl)}
   document.addEventListener('visibilitychange',function(){if(document.hidden&&!song.paused){song.pause();song.dataset.auto='1'}else if(!document.hidden&&song.dataset.auto==='1'){song.dataset.auto='';song.play().catch(function(){})}});
 
   /* days together */
